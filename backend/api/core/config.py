@@ -186,7 +186,11 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = ""
     PRIVACY_REQUEST_SLA_DAYS: int = 10
     EVENTS_ENABLED: bool = True
-    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:5174,http://127.0.0.1:5174,"
+        "http://localhost:3000"
+    )
     # Доверять X-Forwarded-For только за reverse-proxy (nginx)
     TRUST_PROXY_HEADERS: bool = False
 
