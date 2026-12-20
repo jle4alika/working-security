@@ -1,0 +1,14 @@
+$kind: http-request
+name: Create employee import job
+order: 4000
+method: POST
+url: '{{base_url}}/orgs/{{org_id}}/employees/import'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |
+    {
+      "title": "ЗУП CSV",
+      "source_type": "excel"
+    }

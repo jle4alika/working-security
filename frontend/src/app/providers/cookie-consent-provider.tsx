@@ -1,0 +1,1 @@
+export { CookieConsentProvider, useCookieConsentContext } from '@/features/cookie-consent'

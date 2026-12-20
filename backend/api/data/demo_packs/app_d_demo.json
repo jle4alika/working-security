@@ -1,0 +1,62 @@
+{
+  "edition": {
+    "code": "app_d",
+    "version": "demo-2025.1",
+    "source_uri": "seed://appendix-d/demo-pack"
+  },
+  "legal_documents": [
+    {
+      "slug": "policy",
+      "version": "1.0",
+      "url": "/legal/policy"
+    },
+    {
+      "slug": "offer",
+      "version": "1.0",
+      "url": "/legal/offer"
+    },
+    {
+      "slug": "personal_data",
+      "version": "1.0",
+      "url": "/legal/personal-data"
+    }
+  ],
+  "document_templates": [
+    {
+      "module_code": "M01",
+      "template_code": "audit.report_word",
+      "storage_key": "templates/app_b/M01_audit_report.docx",
+      "title": "Отчёт аудита Word (демо приложение Д)"
+    },
+    {
+      "module_code": "M02",
+      "template_code": "prescriptions.prescription_word",
+      "storage_key": "templates/app_b/M02_prescription.docx",
+      "title": "Акт предписания Word (демо)"
+    }
+  ],
+  "audit_checklist": [
+    {
+      "text": "[демо Д] Наличие приказа о назначении ответственного за охрану труда",
+      "industry_block": "general",
+      "penalties": {}
+    },
+    {
+      "text": "[демо Д] Программа производственного контроля на рабочих местах",
+      "industry_block": "general",
+      "penalties": {}
+    }
+  ],
+  "organization_requisites_demo": {
+    "schema_version": "2025.1",
+    "inn": "7707083893",
+    "kpp": "770701001",
+    "ogrn": "1027700132195",
+    "legal_address": "г. Москва, ул. Демо приложения Д, д. 1",
+    "actual_address": "г. Москва, ул. Демо приложения Д, д. 1",
+    "phone": "+7 (495) 000-00-00",
+    "email": "demo@example.local",
+    "director_full_name": "Иванов Иван Иванович",
+    "director_position": "Генеральный директор"
+  }
+}

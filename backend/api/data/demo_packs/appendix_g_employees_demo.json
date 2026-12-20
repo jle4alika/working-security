@@ -1,0 +1,11 @@
+{
+  "demo": true,
+  "note": "Демо-пакет пайплайна admin/reference-imports, не реестр заказчика",
+  "employees": [
+    {
+      "full_name": "Демо Работник",
+      "position_title": "Специалист",
+      "department_name": "Демо-отдел"
+    }
+  ]
+}

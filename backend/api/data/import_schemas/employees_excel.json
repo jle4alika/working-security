@@ -1,0 +1,7 @@
+{
+  "import_type": "employees_excel",
+  "version": 1,
+  "required_columns": ["full_name"],
+  "optional_columns": ["position_title", "tab_number", "department_name"],
+  "description": "Минимальная схема реестра работников (приложение Г, stub)"
+}

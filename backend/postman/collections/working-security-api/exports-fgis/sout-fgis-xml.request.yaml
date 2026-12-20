@@ -1,0 +1,5 @@
+$kind: http-request
+name: Export SOUT FGIS XML
+order: 6000
+method: GET
+url: '{{base_url}}/orgs/{{org_id}}/sout/export/fgis-xml'

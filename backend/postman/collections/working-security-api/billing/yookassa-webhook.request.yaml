@@ -1,0 +1,15 @@
+$kind: http-request
+name: YooKassa webhook (prod HMAC)
+order: 2100
+method: POST
+url: '{{base_url}}/billing/yookassa/webhook'
+headers:
+  Content-Type: application/json
+  X-Yookassa-Signature: '{{yookassa_signature}}'
+body:
+  type: json
+  content: |
+    {
+      "event": "payment.succeeded",
+      "object": { "id": "yk-payment-id", "status": "succeeded" }
+    }

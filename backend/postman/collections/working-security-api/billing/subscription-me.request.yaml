@@ -1,0 +1,5 @@
+$kind: http-request
+name: Subscription me
+order: 2000
+method: GET
+url: '{{base_url}}/subscription/me'

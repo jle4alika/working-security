@@ -1,0 +1,16 @@
+$kind: collection
+name: Working Security API
+description: Скелет ручного smoke по доменам handoff (ветка dev). OpenAPI — backend/docs/openapi.json
+variables:
+  - key: base_url
+    value: 'http://localhost:8000/api/v1'
+  - key: jwt
+    value: ''
+  - key: org_id
+    value: ''
+order: 0
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{jwt}}'

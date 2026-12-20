@@ -1,0 +1,15 @@
+$kind: http-request
+name: Create SOUT import (stub CSV)
+order: 5000
+method: POST
+url: '{{base_url}}/orgs/{{org_id}}/sout/imports'
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |
+    {
+      "title": "СОУТ stub",
+      "source_type": "csv",
+      "use_stub_file": true
+    }

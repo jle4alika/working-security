@@ -1,0 +1,96 @@
+{
+  "demo": true,
+  "note": "Демо-справочник опасностей, не корпус заказчика",
+  "hazards": [
+    {
+      "code": "HZ-DEMO-001",
+      "title": "ДЕМО-опасность №1 (учебный справочник М10)",
+      "category": "mechanical"
+    },
+    {
+      "code": "HZ-DEMO-002",
+      "title": "ДЕМО-опасность №2 (учебный справочник М10)",
+      "category": "electrical"
+    },
+    {
+      "code": "HZ-DEMO-003",
+      "title": "ДЕМО-опасность №3 (учебный справочник М10)",
+      "category": "chemical"
+    },
+    {
+      "code": "HZ-DEMO-004",
+      "title": "ДЕМО-опасность №4 (учебный справочник М10)",
+      "category": "ergonomic"
+    },
+    {
+      "code": "HZ-DEMO-005",
+      "title": "ДЕМО-опасность №5 (учебный справочник М10)",
+      "category": "fire"
+    },
+    {
+      "code": "HZ-DEMO-006",
+      "title": "ДЕМО-опасность №6 (учебный справочник М10)",
+      "category": "mechanical"
+    },
+    {
+      "code": "HZ-DEMO-007",
+      "title": "ДЕМО-опасность №7 (учебный справочник М10)",
+      "category": "electrical"
+    },
+    {
+      "code": "HZ-DEMO-008",
+      "title": "ДЕМО-опасность №8 (учебный справочник М10)",
+      "category": "chemical"
+    },
+    {
+      "code": "HZ-DEMO-009",
+      "title": "ДЕМО-опасность №9 (учебный справочник М10)",
+      "category": "ergonomic"
+    },
+    {
+      "code": "HZ-DEMO-010",
+      "title": "ДЕМО-опасность №10 (учебный справочник М10)",
+      "category": "fire"
+    },
+    {
+      "code": "HZ-DEMO-011",
+      "title": "ДЕМО-опасность №11 (учебный справочник М10)",
+      "category": "mechanical"
+    },
+    {
+      "code": "HZ-DEMO-012",
+      "title": "ДЕМО-опасность №12 (учебный справочник М10)",
+      "category": "electrical"
+    },
+    {
+      "code": "HZ-DEMO-013",
+      "title": "ДЕМО-опасность №13 (учебный справочник М10)",
+      "category": "chemical"
+    },
+    {
+      "code": "HZ-DEMO-014",
+      "title": "ДЕМО-опасность №14 (учебный справочник М10)",
+      "category": "ergonomic"
+    },
+    {
+      "code": "HZ-DEMO-015",
+      "title": "ДЕМО-опасность №15 (учебный справочник М10)",
+      "category": "fire"
+    },
+    {
+      "code": "HZ-DEMO-016",
+      "title": "ДЕМО-опасность №16 (учебный справочник М10)",
+      "category": "mechanical"
+    },
+    {
+      "code": "HZ-DEMO-017",
+      "title": "ДЕМО-опасность №17 (учебный справочник М10)",
+      "category": "electrical"
+    },
+    {
+      "code": "HZ-DEMO-018",
+      "title": "ДЕМО-опасность №18 (учебный справочник М10)",
+      "category": "chemical"
+    }
+  ]
+}

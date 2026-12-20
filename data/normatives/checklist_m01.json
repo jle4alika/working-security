@@ -1,0 +1,406 @@
+{
+  "demo": true,
+  "note": "Демо-пакет 40 пунктов приложения А, не утверждённый корпус заказчика",
+  "items": [
+    {
+      "text": "ДЕМО: Наличие утверждённой политики в области охраны труда",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G001"
+      }
+    },
+    {
+      "text": "ДЕМО: Знакомство работников с политикой ОТ при приёме",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G002"
+      }
+    },
+    {
+      "text": "ДЕМО: Назначены ответственные за охрану труда",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G003"
+      }
+    },
+    {
+      "text": "ДЕМО: Проводится вводный инструктаж",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G004"
+      }
+    },
+    {
+      "text": "ДЕМО: Проводится инструктаж на рабочем месте",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G005"
+      }
+    },
+    {
+      "text": "ДЕМО: Журналы инструктажей ведутся и хранятся",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G006"
+      }
+    },
+    {
+      "text": "ДЕМО: Актуальны инструкции по охране труда",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G007"
+      }
+    },
+    {
+      "text": "ДЕМО: Выполняется план мероприятий по ОТ",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G008"
+      }
+    },
+    {
+      "text": "ДЕМО: Организован контроль состояния СИЗ",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G009"
+      }
+    },
+    {
+      "text": "ДЕМО: СИЗ выдаются по нормам",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G010"
+      }
+    },
+    {
+      "text": "ДЕМО: Учёт выдачи СИЗ ведётся",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G011"
+      }
+    },
+    {
+      "text": "ДЕМО: Проводится спецоценка условий труда (при наличии рабочих мест)",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G012"
+      }
+    },
+    {
+      "text": "ДЕМО: Результаты СОУТ доведены до работников",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G013"
+      }
+    },
+    {
+      "text": "ДЕМО: Организовано обучение по охране труда",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G014"
+      }
+    },
+    {
+      "text": "ДЕМО: Проводятся проверки рабочих мест",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G015"
+      }
+    },
+    {
+      "text": "ДЕМО: Дефекты устраняются в установленные сроки",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G016"
+      }
+    },
+    {
+      "text": "ДЕМО: Обеспечена аптечка первой помощи",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G017"
+      }
+    },
+    {
+      "text": "ДЕМО: Назначены обученные лицa для оказания первой помощи",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G018"
+      }
+    },
+    {
+      "text": "ДЕМО: Состояние эвакуационных путей соответствует требованиям",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G019"
+      }
+    },
+    {
+      "text": "ДЕМО: Знаки безопасности установлены и читаемы",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G020"
+      }
+    },
+    {
+      "text": "ДЕМО: Состояние ограждений опасных зон",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G021"
+      }
+    },
+    {
+      "text": "ДЕМО: Состояние напольных покрытий",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G022"
+      }
+    },
+    {
+      "text": "ДЕМО: Освещение рабочих мест достаточное",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G023"
+      }
+    },
+    {
+      "text": "ДЕМО: Вентиляция соответствует назначению помещений",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G024"
+      }
+    },
+    {
+      "text": "ДЕМО: Порядок уборки и содержания территории",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G025"
+      }
+    },
+    {
+      "text": "ДЕМО: Хранение веществ и материалов",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G026"
+      }
+    },
+    {
+      "text": "ДЕМО: Электробезопасность (состояние щитов, заземление)",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G027"
+      }
+    },
+    {
+      "text": "ДЕМО: Инструмент и приспособления исправны",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G028"
+      }
+    },
+    {
+      "text": "ДЕМО: Проведена оценка профессиональных рисков",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G029"
+      }
+    },
+    {
+      "text": "ДЕМО: Карты риска доступны ответственным",
+      "industry_block": "general",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-G030"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Погрузочно-разгрузочные работы организованы безопасно",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W001"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Штабелирование грузов выполняется по правилам",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W002"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Проходы и эвакуация не заблокированы",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W003"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Использование подъёмных механизмов по инструкции",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W004"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Работа погрузчиков с допуском",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W005"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Хранение ЛВЖ и ГЖ при наличии — по нормам",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W006"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Средства пожаротушения доступны",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W007"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Знаки и разметка на складе",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W008"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Средства коллективной защиты на местах",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W009"
+      }
+    },
+    {
+      "text": "ДЕМО (склад): Учёт инцидентов и микроповреждений",
+      "industry_block": "warehouse",
+      "edition_code": "app_a",
+      "edition_version": "demo-2026",
+      "penalties": {
+        "demo": true,
+        "ref": "M01-DEMO-W010"
+      }
+    }
+  ]
+}

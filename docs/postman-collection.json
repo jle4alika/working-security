@@ -1,0 +1,3933 @@
+{
+  "info": {
+    "name": "Working Security API (skeleton)",
+    "description": "Импорт в Postman: папки по handoff. Git-native v3 — backend/postman/collections/working-security-api/",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    },
+    {
+      "key": "org_id",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "JWT login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "user@example.com"
+                },
+                {
+                  "key": "password",
+                  "value": "password"
+                }
+              ]
+            },
+            "url": "{{base_url}}/auth/jwt/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "billing",
+      "item": [
+        {
+          "name": "subscription me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/subscription/me"
+          }
+        },
+        {
+          "name": "YooKassa webhook",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Yookassa-Signature",
+                "value": "{{yookassa_signature}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"event\":\"payment.succeeded\",\"object\":{\"id\":\"yk-id\",\"status\":\"succeeded\"}}"
+            },
+            "url": "{{base_url}}/billing/yookassa/webhook"
+          }
+        }
+      ]
+    },
+    {
+      "name": "organizations",
+      "item": [
+        {
+          "name": "list",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/organizations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "imports/timesheet-1c",
+      "item": [
+        {
+          "name": "placeholder timesheet import",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orgs/{{org_id}}/timesheet",
+            "description": "Полный импорт 1С — по мере реализации AG-15"
+          }
+        }
+      ]
+    },
+    {
+      "name": "imports/sout",
+      "item": [
+        {
+          "name": "create import stub",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"СОУТ stub\",\"source_type\":\"csv\",\"use_stub_file\":true}"
+            },
+            "url": "{{base_url}}/orgs/{{org_id}}/sout/imports"
+          }
+        }
+      ]
+    },
+    {
+      "name": "imports/employees",
+      "item": [
+        {
+          "name": "create import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"ЗУП\",\"source_type\":\"excel\"}"
+            },
+            "url": "{{base_url}}/orgs/{{org_id}}/employees/import"
+          }
+        }
+      ]
+    },
+    {
+      "name": "exports/fgis",
+      "item": [
+        {
+          "name": "SOUT FGIS XML",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orgs/{{org_id}}/sout/export/fgis-xml"
+          }
+        }
+      ]
+    },
+    {
+      "name": "exports/mintrud",
+      "item": [
+        {
+          "name": "placeholder mintrud export",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/orgs/{{org_id}}/training",
+            "description": "Обратная выгрузка Минтруд — AG-12/М05"
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin-wave2",
+      "description": "Приёмка волны 2: DELETE чек-листа, 404 неизвестного reference-import, DELETE мероприятия СФР.",
+      "item": [
+        {
+          "name": "DELETE admin audit-checklist item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/audit-checklist/{{item_id}}"
+          }
+        },
+        {
+          "name": "POST reference-import unknown kind 404",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/reference-imports/unknown_kind/validate",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE admin sfr activity",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/admin/sfr/activities/{{activity_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openapi-skeleton",
+      "description": "Автоген из backend/docs/openapi.json (scripts/export_postman_from_openapi.py). Не редактировать вручную.",
+      "item": [
+        {
+          "name": "admin",
+          "item": [
+            {
+              "name": "GET List Checklist Items",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/audit-checklist"
+              }
+            },
+            {
+              "name": "POST Create Checklist Item",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/audit-checklist",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Import Checklist Items",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/audit-checklist/import",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Import Checklist Items File",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/audit-checklist/import/file",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Checklist Item",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/audit-checklist/{{item_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "DELETE Delete Checklist Item",
+              "request": {
+                "method": "DELETE",
+                "url": "{{base_url}}/admin/audit-checklist/{{item_id}}"
+              }
+            },
+            {
+              "name": "GET List Audit Log",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/audit-log"
+              }
+            },
+            {
+              "name": "POST Import Demo Pack Appendix D",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/demo-pack/app-d/import",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "Демо-наполнение приложения Д: юр. документы, формы, пункты чек-листа (идемпотентно)."
+              }
+            },
+            {
+              "name": "GET List Leads",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/leads"
+              }
+            },
+            {
+              "name": "PATCH Patch Connection Lead",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/leads/connection/{{lead_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Special Tariff Lead",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/leads/special-tariff/{{lead_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Reference Editions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/reference-editions"
+              }
+            },
+            {
+              "name": "GET Get Reference Import Job",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/reference-imports/jobs/{{job_id}}"
+              }
+            },
+            {
+              "name": "POST Apply Reference Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/reference-imports/{{kind}}/apply",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Validate Reference Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/reference-imports/{{kind}}/validate",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Risk Levels",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/risk-levels"
+              }
+            },
+            {
+              "name": "PATCH Patch Risk Levels",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/risk-levels",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Sfr Activities",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/admin/sfr/activities"
+              }
+            },
+            {
+              "name": "POST Create Sfr Activity",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/sfr/activities",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Sfr Activity",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/admin/sfr/activities/{{activity_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "DELETE Delete Sfr Activity",
+              "request": {
+                "method": "DELETE",
+                "url": "{{base_url}}/admin/sfr/activities/{{activity_id}}"
+              }
+            },
+            {
+              "name": "POST Admin Activate Subscription",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/admin/subscription/activate",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "auth",
+          "item": [
+            {
+              "name": "POST Auth:Cookie.Login",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/cookie/login",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Auth:Cookie.Logout",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/cookie/logout",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Reset:Forgot Password",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/forgot-password",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Auth:Jwt.Login",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/jwt/login",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Auth:Jwt.Logout",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/jwt/logout",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Register User",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/register",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Verify:Request-Token",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/request-verify-token",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Reset:Reset Password",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/reset-password",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Verify:Verify",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/auth/verify",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "billing",
+          "item": [
+            {
+              "name": "POST Mock Complete Payment",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/billing/mock/complete/{{payment_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Yookassa Webhook",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/billing/yookassa/webhook",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "cockpit",
+          "item": [
+            {
+              "name": "GET Cockpit Feed",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/feed"
+              }
+            },
+            {
+              "name": "GET Download Cockpit File",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/files/{{file_id}}"
+              }
+            },
+            {
+              "name": "GET Cockpit Org Feed",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/orgs/{{{org_id}}}/feed"
+              }
+            },
+            {
+              "name": "GET Cockpit Org Radar",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/orgs/{{{org_id}}}/radar"
+              }
+            },
+            {
+              "name": "POST Cockpit Share",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/cockpit/orgs/{{{org_id}}}/share",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Cockpit Summary Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/cockpit/reports/summary-word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Cockpit Summary",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/summary"
+              }
+            },
+            {
+              "name": "GET Cockpit Tasks",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/cockpit/tasks"
+              }
+            }
+          ]
+        },
+        {
+          "name": "health",
+          "item": [
+            {
+              "name": "GET Health",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/health"
+              }
+            }
+          ]
+        },
+        {
+          "name": "organizations",
+          "item": [
+            {
+              "name": "GET List Organizations",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/organizations"
+              }
+            },
+            {
+              "name": "POST Create Organization",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/organizations",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Active Organization",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/organizations/active"
+              }
+            },
+            {
+              "name": "POST Set Active Organization",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/organizations/active",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Organization",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/organizations/{{organization_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Organization",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/organizations/{{organization_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/audit",
+          "item": [
+            {
+              "name": "GET List Audit",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audit"
+              }
+            },
+            {
+              "name": "POST Create Audit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audit",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Audit",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audit/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/audits",
+          "item": [
+            {
+              "name": "GET Audit Checklist For Specialist",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/checklist"
+              }
+            },
+            {
+              "name": "POST Audit Sync",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/sync",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Audit Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Audit Item Results",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/items"
+              }
+            },
+            {
+              "name": "POST Create Audit Item Result",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/items",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Audit Item Result",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/items/{{item_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Audit Photo Upload",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/photos",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Remediation Plan",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/remediation-plan"
+              }
+            },
+            {
+              "name": "PUT Put Remediation Plan",
+              "request": {
+                "method": "PUT",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/remediation-plan",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Audit Share",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/audits/{{audit_id}}/share",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/chatbot_courses",
+          "item": [
+            {
+              "name": "GET List Chatbot Courses",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses"
+              }
+            },
+            {
+              "name": "POST Create Chatbot Courses",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Chatbot Ai Draft",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/ai-draft",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Chatbot Course Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Chatbot Course Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Chatbot Public Link",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/public-link",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Chatbot Publish",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/publish",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Chatbot Courses",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/curricula",
+          "item": [
+            {
+              "name": "GET List Curricula",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula"
+              }
+            },
+            {
+              "name": "POST Create Curricula",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Internships",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/internships"
+              }
+            },
+            {
+              "name": "POST Create Internship",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/internships",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Curriculum Internship Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/internships/{{order_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Curriculum Internship Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/internships/{{order_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Internship Shift Readiness",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/internships/{{order_id}}/shift-readiness"
+              }
+            },
+            {
+              "name": "GET Get Curricula",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Program",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/{{program_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Approve Program",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/{{program_id}}/approve",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Curriculum Program Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/{{program_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Curriculum Program Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/curricula/{{program_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/departments",
+          "item": [
+            {
+              "name": "GET List Departments",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/departments"
+              }
+            },
+            {
+              "name": "POST Create Department",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/departments",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Department",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/departments/{{department_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/document_pack",
+          "item": [
+            {
+              "name": "GET List Document Pack",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack"
+              }
+            },
+            {
+              "name": "POST Create Document Pack",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Document Pack Deliverables",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack/deliverables"
+              }
+            },
+            {
+              "name": "POST Generate Document Pack",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack/generate",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Upload Document Pack Questionnaire",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack/questionnaire",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Document Pack",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/document_pack/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/employees",
+          "item": [
+            {
+              "name": "GET List Employees",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees"
+              }
+            },
+            {
+              "name": "POST Create Employee",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Training Journal Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/documents/training-journal/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "Заглушка журнала инструктажей Excel (реестр работников организации)."
+              }
+            },
+            {
+              "name": "POST Create Employee Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/import",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Employee Import",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/import/{{job_id}}"
+              }
+            },
+            {
+              "name": "GET Get Employee",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/{{employee_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Employee",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/{{employee_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Training Eligibility",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/employees/{{employee_id}}/training-eligibility"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/equipment",
+          "item": [
+            {
+              "name": "GET List Equipment",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment"
+              }
+            },
+            {
+              "name": "POST Create Equipment",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Equipment",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment/{{item_id}}"
+              }
+            },
+            {
+              "name": "POST Equipment Unit Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment/{{unit_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Equipment Unit Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment/{{unit_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Record Inspection",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment/{{unit_id}}/inspections",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Equipment Qr Label",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/equipment/{{unit_id}}/qr",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/exams",
+          "item": [
+            {
+              "name": "GET List Exams",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams"
+              }
+            },
+            {
+              "name": "POST Create Exams",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Exams",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams/{{item_id}}"
+              }
+            },
+            {
+              "name": "POST Exam Session Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams/{{session_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Exam Session Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams/{{session_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Create Exam Public Link",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/exams/{{session_id}}/public-link",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/files",
+          "item": [
+            {
+              "name": "GET Download Org File",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/files/{{file_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/imports",
+          "item": [
+            {
+              "name": "GET Get Org Import Job",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/imports/jobs/{{job_id}}"
+              }
+            },
+            {
+              "name": "POST Create Org Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/imports/{{import_type}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/incidents",
+          "item": [
+            {
+              "name": "POST Create Incidents",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Incidents",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents"
+              }
+            },
+            {
+              "name": "GET Incidents Analytics",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/analytics/summary"
+              }
+            },
+            {
+              "name": "PATCH Patch Incident",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Add Incident Attachment",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/attachments",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Incident Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Incident Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Extend Investigation",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/extend-investigation",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Init Incident Stages",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/init-stages",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Incident Stages",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/stages"
+              }
+            },
+            {
+              "name": "POST Complete Incident Stage",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{case_id}}/stages/{{stage_id}}/complete",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Incidents",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/incidents/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/instructions",
+          "item": [
+            {
+              "name": "GET List Instructions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions"
+              }
+            },
+            {
+              "name": "POST Create Instructions",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Instructions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Instruction",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions/{{project_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Instruction Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions/{{project_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Instruction Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions/{{project_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Publish Instruction",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/instructions/{{project_id}}/publish",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/jobs",
+          "item": [
+            {
+              "name": "GET Get Document Job",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/jobs/{{task_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/medical",
+          "item": [
+            {
+              "name": "GET List Medical",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical"
+              }
+            },
+            {
+              "name": "POST Create Medical",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Campaign",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Activate Campaign",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}/activate",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Close Campaign",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}/close",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Medical Campaign Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Medical Campaign Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Eligible Employees Preview",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{campaign_id}}/eligible-employees"
+              }
+            },
+            {
+              "name": "GET Get Medical",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/medical/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/ot_plan",
+          "item": [
+            {
+              "name": "GET List Ot Plan",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan"
+              }
+            },
+            {
+              "name": "POST Create Ot Plan",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Create Annual Plan",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Annual Plan",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}"
+              }
+            },
+            {
+              "name": "GET List Budget Lines",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/budget"
+              }
+            },
+            {
+              "name": "POST Upsert Budget Line",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/budget",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Compare Budget Tk225",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/budget/compare-tk225",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Collect Plan Items",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/collect",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Ot Plan Annual Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Ot Plan Annual Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Add Plan Item",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/annual/{{plan_year}}/items",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Plan Item",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/items/{{item_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Ot Plan",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ot_plan/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/plant3d",
+          "item": [
+            {
+              "name": "GET List Plant3D",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d"
+              }
+            },
+            {
+              "name": "POST Create Plant3D",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Plant3D Layer Catalog",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/layers/catalog"
+              }
+            },
+            {
+              "name": "GET Plant3D Layer Data",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/layers/{{layer_code}}/data"
+              }
+            },
+            {
+              "name": "GET Get Plant3D",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/{{item_id}}"
+              }
+            },
+            {
+              "name": "POST Plant3D Site Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/{{site_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Plant3D Site Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/{{site_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Plant3D Site Layers",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/plant3d/{{site_id}}/layers"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/ppe",
+          "item": [
+            {
+              "name": "GET List Ppe",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe"
+              }
+            },
+            {
+              "name": "POST Create Ppe",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Search Etn",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/etn/search"
+              }
+            },
+            {
+              "name": "POST Create Ppe From Risk",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/from-risk/{{risk_card_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Overdue Replacements",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/overdue-replacements"
+              }
+            },
+            {
+              "name": "PATCH Patch Ppe Issue",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/{{issue_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Ppe Issue Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/{{issue_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Ppe Issue Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/{{issue_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Ppe",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/ppe/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/prescriptions",
+          "item": [
+            {
+              "name": "GET List Prescriptions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions"
+              }
+            },
+            {
+              "name": "POST Create Prescriptions",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Prescriptions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Prescription Round",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Prescription Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "description": "Заглушка Excel по нарушениям обхода (сохранение в files)."
+              }
+            },
+            {
+              "name": "POST Prescription Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Violations",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}/violations"
+              }
+            },
+            {
+              "name": "POST Create Violation",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}/violations",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Violation",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/prescriptions/{{round_id}}/violations/{{violation_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/risk_assessment",
+          "item": [
+            {
+              "name": "GET List Risk Assessment",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment"
+              }
+            },
+            {
+              "name": "POST Create Risk Assessment",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Risk Card",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment/{{card_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Risk Card Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment/{{card_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Risk Card Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment/{{card_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Risk Score",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment/{{card_id}}/score"
+              }
+            },
+            {
+              "name": "GET Get Risk Assessment",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/risk_assessment/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/sfr",
+          "item": [
+            {
+              "name": "POST Create Sfr",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Sfr",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr"
+              }
+            },
+            {
+              "name": "PATCH Patch Sfr Case",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Sfr Calculation",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}/calculation"
+              }
+            },
+            {
+              "name": "POST Sfr Case Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Sfr Case Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Add Sfr Transfer",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}/transfers",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Sfr Transfers",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{case_id}}/transfers"
+              }
+            },
+            {
+              "name": "GET Get Sfr",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sfr/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/sout",
+          "item": [
+            {
+              "name": "GET List Sout",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout"
+              }
+            },
+            {
+              "name": "POST Create Sout",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Export Fgis Xml",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/export/fgis-xml"
+              }
+            },
+            {
+              "name": "POST Create Sout Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/imports",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Sout Import",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/imports/{{job_id}}"
+              }
+            },
+            {
+              "name": "POST Commit Sout Import",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/imports/{{job_id}}/commit",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PATCH Patch Sout Import Mapping",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/imports/{{job_id}}/mapping",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Sout",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Workplace",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/{{workplace_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Sout Workplace Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/{{workplace_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Sout Workplace Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/sout/{{workplace_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/timesheet",
+          "item": [
+            {
+              "name": "GET List Timesheet",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet"
+              }
+            },
+            {
+              "name": "POST Create Timesheet",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "PUT Upsert Day Cells",
+              "request": {
+                "method": "PUT",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet/cells",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Export T13",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet/export-t13"
+              }
+            },
+            {
+              "name": "GET Timesheet Grid",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet/grid"
+              }
+            },
+            {
+              "name": "GET Get Timesheet",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Timesheet Month",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/timesheet/{{month_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/training",
+          "item": [
+            {
+              "name": "GET List Training",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/training"
+              }
+            },
+            {
+              "name": "POST Create Training",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/training",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Training",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/training/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/vaccination",
+          "item": [
+            {
+              "name": "GET List Vaccination",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination"
+              }
+            },
+            {
+              "name": "POST Create Vaccination",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Bulk Vaccination",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/bulk",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Vaccination Calendar",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/calendar"
+              }
+            },
+            {
+              "name": "GET Employee Vaccination Card",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/employees/{{employee_id}}/card"
+              }
+            },
+            {
+              "name": "GET Vaccination Overdue",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/overdue"
+              }
+            },
+            {
+              "name": "PATCH Patch Vaccination Event",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/{{event_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Vaccination Event Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/{{event_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Vaccination Event Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/{{event_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Get Vaccination",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/vaccination/{{item_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "orgs/work_permits",
+          "item": [
+            {
+              "name": "POST Create Work Permits",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Work Permits",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits"
+              }
+            },
+            {
+              "name": "GET Get Work Permits",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{item_id}}"
+              }
+            },
+            {
+              "name": "PATCH Patch Work Permit",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Close Permit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/close",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Daily Check Permit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/daily-check",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Work Permit Excel",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/documents/excel",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Work Permit Word",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/documents/word",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Extend Permit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/extend",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Issue Permit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/issue",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Add Permit Participant",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/participants",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Permit Validation Preview",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/validation-preview"
+              }
+            },
+            {
+              "name": "POST Void Permit",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/work_permits/{{permit_id}}/void",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "privacy",
+          "item": [
+            {
+              "name": "PATCH Patch Consents",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/privacy/me/consents",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Create Data Request",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/privacy/requests",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "profile",
+          "item": [
+            {
+              "name": "GET Get Me Cached",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/profile/me"
+              }
+            },
+            {
+              "name": "GET Get User Public",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/profile/{{user_id}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "public",
+          "item": [
+            {
+              "name": "GET Public Audit Report",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/audit-reports/{{token}}"
+              }
+            },
+            {
+              "name": "GET Get Billing",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/billing"
+              }
+            },
+            {
+              "name": "GET Public Cockpit Report",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/cockpit-reports/{{token}}"
+              }
+            },
+            {
+              "name": "POST Public Course Messages",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/public/courses/{{token}}/messages",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Document Forms Catalog",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/document-forms",
+                "description": "Каталог форм приложения Б (`document_templates` + редакция)."
+              }
+            },
+            {
+              "name": "GET Public Equipment Resolve",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/equipment/{{token}}"
+              }
+            },
+            {
+              "name": "POST Public Exam Finish",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/public/exams/{{token}}/attempts/{{attempt_id}}/finish",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Public Exam Start",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/public/exams/{{token}}/start",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Public Faq",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/faq"
+              }
+            },
+            {
+              "name": "POST Connection Lead",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/public/leads/connection",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Special Tariff Lead",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/public/leads/special-tariff",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET List Legal Document Versions",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/legal-documents"
+              }
+            },
+            {
+              "name": "GET List Public Modules",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/modules"
+              }
+            },
+            {
+              "name": "GET Get Public Module",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/public/modules/{{code}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "subscription",
+          "item": [
+            {
+              "name": "POST Activate Pending",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/subscription/activate-pending",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Checkout",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/subscription/checkout",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Subscription Me",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/subscription/me"
+              }
+            },
+            {
+              "name": "POST Trial Select Module",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/subscription/trial/select-module",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Trial Start",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/subscription/trial/start",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "POST Upgrade Subscription",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/subscription/upgrade",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "users",
+          "item": [
+            {
+              "name": "GET Users:Current User",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/users/me"
+              }
+            },
+            {
+              "name": "PATCH Users:Patch Current User",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/users/me",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "GET Users:User",
+              "request": {
+                "method": "GET",
+                "url": "{{base_url}}/users/{{id}}"
+              }
+            },
+            {
+              "name": "PATCH Users:Patch User",
+              "request": {
+                "method": "PATCH",
+                "url": "{{base_url}}/users/{{id}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
+              "name": "DELETE Users:Delete User",
+              "request": {
+                "method": "DELETE",
+                "url": "{{base_url}}/users/{{id}}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
