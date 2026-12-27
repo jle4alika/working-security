@@ -1,7 +1,8 @@
 import { type ReactNode, useState } from 'react'
 
+import type { AgentStep, ChatCitation, CourseChatMessage } from '@/entities/chatbot-courses'
 import type { SubscriptionMe } from '@/entities/subscription'
-import { useChatbotCourses } from '@/features/chatbot-courses'
+import { AgentStepsTimeline, useChatbotCourses } from '@/features/chatbot-courses'
 import { statusLabel } from '@/shared/lib/ru-labels'
 import { ModuleCabinetShell } from '@/features/module-access/ui/module-cabinet-shell'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -26,8 +27,12 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
   const [draftText, setDraftText] = useState<string | null>(null)
   const [draftIsStub, setDraftIsStub] = useState(false)
   const [publicUrl, setPublicUrl] = useState<string | null>(null)
+  const [previewDraft, setPreviewDraft] = useState('')
+  const [previewMessages, setPreviewMessages] = useState<CourseChatMessage[]>([])
+  const [previewSteps, setPreviewSteps] = useState<AgentStep[]>([])
+  const [previewCitations, setPreviewCitations] = useState<ChatCitation[]>([])
 
-  const { coursesQuery, create, aiDraft, publish, publicLink, wordMutation, excelMutation } =
+  const { coursesQuery, create, aiDraft, publish, publicLink, wordMutation, excelMutation, previewChat } =
     useChatbotCourses({
     orgId,
     selectedId,
@@ -117,6 +122,10 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
                             setDraftText(null)
                             setDraftIsStub(false)
                             setPublicUrl(null)
+                            setPreviewDraft('')
+                            setPreviewMessages([])
+                            setPreviewSteps([])
+                            setPreviewCitations([])
                           }}
                         >
                           Выбрать
@@ -229,6 +238,73 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
               </AlertDescription>
             </Alert>
           ) : null}
+
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">Проверка ответа курса</p>
+            <div className="flex max-h-72 flex-col gap-2 overflow-y-auto rounded-md border p-3">
+              {previewMessages.length === 0 && !previewChat.isPending ? (
+                <p className="text-sm text-muted-foreground">
+                  Задайте вопрос как работник. Пока идёт ответ, видны шаги агента.
+                </p>
+              ) : null}
+              {previewMessages.map((item, index) => (
+                <div
+                  key={`${item.role}-${index}`}
+                  className={
+                    item.role === 'user'
+                      ? 'ml-6 rounded-md bg-muted px-3 py-2 text-sm'
+                      : 'mr-6 rounded-md border px-3 py-2 text-sm'
+                  }
+                >
+                  <p className="whitespace-pre-wrap">{item.text}</p>
+                </div>
+              ))}
+              {previewChat.isPending ? <AgentStepsTimeline pending /> : null}
+              {!previewChat.isPending && previewSteps.length > 0 ? (
+                <AgentStepsTimeline steps={previewSteps} />
+              ) : null}
+              {previewCitations.length > 0 ? (
+                <ul className="text-xs text-muted-foreground">
+                  {previewCitations.map((item, index) => (
+                    <li key={`${item.url}-${index}`}>{item.title || item.url}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+            <form
+              className="flex flex-col gap-2 sm:flex-row"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const text = previewDraft.trim()
+                if (!text || previewChat.isPending) return
+                setPreviewDraft('')
+                previewChat.mutate(text, {
+                  onSuccess: (data) => {
+                    setPreviewMessages(
+                      Array.isArray(data.messages)
+                        ? data.messages.filter((item) => item.text?.trim())
+                        : [],
+                    )
+                    setPreviewSteps(Array.isArray(data.steps) ? data.steps : [])
+                    setPreviewCitations(Array.isArray(data.citations) ? data.citations : [])
+                  },
+                })
+              }}
+            >
+              <Input
+                value={previewDraft}
+                placeholder="Вопрос по курсу"
+                disabled={previewChat.isPending}
+                onChange={(event) => setPreviewDraft(event.target.value)}
+              />
+              <Button type="submit" disabled={!previewDraft.trim() || previewChat.isPending}>
+                Спросить
+              </Button>
+            </form>
+            {previewChat.error ? (
+              <p className="text-sm text-destructive">{previewChat.error.message}</p>
+            ) : null}
+          </div>
         </CourseEditorPanel>
       ) : null}
     </ModuleCabinetShell>

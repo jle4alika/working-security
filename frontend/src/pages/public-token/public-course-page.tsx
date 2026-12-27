@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import type { CourseChatMessage } from '@/entities/chatbot-courses'
+import type { AgentStep, ChatCitation, CourseChatMessage } from '@/entities/chatbot-courses'
+import { AgentStepsTimeline } from '@/features/chatbot-courses'
 import { usePublicCourseDialog } from '@/features/public-share'
 import { ROUTES } from '@/shared/config/routes'
 import { readableError } from '@/shared/lib/ru-labels'
@@ -20,6 +21,8 @@ export function PublicCoursePage() {
   const [started, setStarted] = useState(false)
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<CourseChatMessage[]>([])
+  const [steps, setSteps] = useState<AgentStep[]>([])
+  const [citations, setCitations] = useState<ChatCitation[]>([])
 
   const dialog = usePublicCourseDialog(token, learnerName)
 
@@ -31,8 +34,14 @@ export function PublicCoursePage() {
     )
   }
 
-  function remember(next: CourseChatMessage[] | undefined) {
-    setMessages(Array.isArray(next) ? next.filter((item) => item.text?.trim()) : [])
+  function remember(data: {
+    messages?: CourseChatMessage[]
+    steps?: AgentStep[]
+    citations?: ChatCitation[]
+  }) {
+    setMessages(Array.isArray(data.messages) ? data.messages.filter((item) => item.text?.trim()) : [])
+    setSteps(Array.isArray(data.steps) ? data.steps : [])
+    setCitations(Array.isArray(data.citations) ? data.citations : [])
   }
 
   return (
@@ -68,12 +77,13 @@ export function PublicCoursePage() {
                   setStarted(true)
                   dialog.mutate(
                     { action: 'chat', text: '' },
-                    { onSuccess: (data) => remember(data.messages) },
+                    { onSuccess: (data) => remember(data) },
                   )
                 }}
               >
                 {dialog.isPending ? 'Открываем курс…' : 'Начать курс'}
               </Button>
+              {dialog.isPending ? <AgentStepsTimeline pending /> : null}
             </>
           ) : (
             <>
@@ -96,8 +106,22 @@ export function PublicCoursePage() {
                     <p className="whitespace-pre-wrap">{item.text}</p>
                   </div>
                 ))}
-                {dialog.isPending ? (
-                  <p className="text-sm text-muted-foreground">Ответ готовится…</p>
+                {dialog.isPending ? <AgentStepsTimeline pending /> : null}
+                {!dialog.isPending && steps.length > 0 ? <AgentStepsTimeline steps={steps} /> : null}
+                {citations.length > 0 ? (
+                  <ul className="text-xs text-muted-foreground">
+                    {citations.map((item, index) => (
+                      <li key={`${item.url}-${index}`}>
+                        {item.url ? (
+                          <a href={item.url} target="_blank" rel="noreferrer" className="underline">
+                            {item.title || item.url}
+                          </a>
+                        ) : (
+                          item.title
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
               <form
@@ -109,7 +133,7 @@ export function PublicCoursePage() {
                   setDraft('')
                   dialog.mutate(
                     { action: 'chat', text },
-                    { onSuccess: (data) => remember(data.messages) },
+                    { onSuccess: (data) => remember(data) },
                   )
                 }}
               >

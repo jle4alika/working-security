@@ -8,6 +8,7 @@ import {
   fetchChatbotCourses,
   publishChatbotCourse,
   requestAiDraft,
+  sendCabinetCourseMessage,
 } from '@/entities/chatbot-courses'
 import { ROUTES } from '@/shared/config/routes'
 import { ApiError } from '@/shared/api/client'
@@ -108,5 +109,18 @@ export function useChatbotCourses({
       toast.error(readableError(error, 'Не удалось скачать таблицу.')),
   })
 
-  return { coursesQuery, create, aiDraft, publish, publicLink, wordMutation, excelMutation }
+  const previewChat = useMutation({
+    mutationFn: (text: string) => sendCabinetCourseMessage(orgId, selectedId!, { action: 'chat', text }),
+  })
+
+  return {
+    coursesQuery,
+    create,
+    aiDraft,
+    publish,
+    publicLink,
+    wordMutation,
+    excelMutation,
+    previewChat,
+  }
 }

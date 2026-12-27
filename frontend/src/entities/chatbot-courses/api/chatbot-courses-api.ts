@@ -21,6 +21,20 @@ export type CourseChatMessage = {
   text: string
 }
 
+export type AgentStep = {
+  code: string
+  label: string
+  status: string
+  detail?: string
+}
+
+export type ChatCitation = {
+  source: string
+  title: string
+  url: string
+  snippet: string
+}
+
 export type PublicCourseMessageResult = {
   step_index: number
   finished: boolean
@@ -30,6 +44,19 @@ export type PublicCourseMessageResult = {
   reply: string
   provider: string | null
   is_stub: boolean | null
+  agent_status?: string | null
+  steps?: AgentStep[]
+  citations?: ChatCitation[]
+}
+
+export type CabinetCourseMessageResult = {
+  messages: CourseChatMessage[]
+  reply: string
+  provider: string | null
+  is_stub: boolean | null
+  agent_status?: string | null
+  steps?: AgentStep[]
+  citations?: ChatCitation[]
 }
 
 export async function fetchChatbotCourses(orgId: string): Promise<ModuleItem[]> {
@@ -99,4 +126,18 @@ export async function sendPublicCourseMessage(
     body,
     skipAuth: true,
   })
+}
+
+export async function sendCabinetCourseMessage(
+  orgId: string,
+  courseId: string,
+  body: { action?: string; text?: string },
+): Promise<CabinetCourseMessageResult> {
+  return apiRequest<CabinetCourseMessageResult>(
+    `/orgs/${orgId}/chatbot_courses/${courseId}/messages`,
+    {
+      method: 'POST',
+      body: { action: body.action ?? 'chat', text: body.text ?? '' },
+    },
+  )
 }

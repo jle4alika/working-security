@@ -25,7 +25,7 @@ class _FakeLlm:
     def __init__(self) -> None:
         self.context = ""
 
-    def reply(self, learner_text, *, course_title, course_context, history=None):
+    def reply(self, learner_text, *, course_title, course_context, history=None, **_kwargs):
         del course_title, history
         self.context = course_context
         return LlmDraftResult(
@@ -87,3 +87,10 @@ async def test_public_course_chat_hides_drafts_and_keeps_history(
     assert "СКРЫТЫЙ-ЧЕРНОВИК-991" not in fake.context
     assert "СКРЫТЫЙ-ШАГ-ЧЕРНОВИКА" not in fake.context
     assert "СКРЫТЫЙ" not in response.text
+    assert body["agent_status"] == "stub"
+    assert [step["code"] for step in body["steps"]] == [
+        "think",
+        "retrieve_rag",
+        "search_web",
+        "generate",
+    ]

@@ -60,19 +60,27 @@ services:
       --host 0.0.0.0 --port 8000
       --proxy-headers --forwarded-allow-ips="*"
       --workers ${API_WORKERS:-2}
+    volumes:
+      - file_storage:/app/storage/files
 
   consumers:
     environment:
       <<: *app-env
+    volumes:
+      - file_storage:/app/storage/files
 
   celery_worker:
     # профиль celery — в services/app.yml; включение: COMPOSE_PROFILES=celery
     environment:
       <<: *app-env
+    volumes:
+      - file_storage:/app/storage/files
 
   nginx:
     volumes:
       - ./configs/nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - ../../frontend/dist:/usr/share/nginx/html:ro
 
 volumes:
   redis_data:
+  file_storage:

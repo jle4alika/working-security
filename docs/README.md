@@ -86,6 +86,8 @@ Backend-шаблон: `/home/jle4alika/PycharmProjects/fastapi-architecture` (`b
 | [`34-priemka-backend.md`](./backend/34-priemka-backend.md) | 🔄 | §11, smoke `run_acceptance_smoke.sh`. |
 | [`plan-m04-polnyj-sostav.md`](./backend/plan-m04-polnyj-sostav.md) | 🔄 | Состав ZIP М04, этапы. |
 | [`ostatok-i-istochniki-materialov.md`](./backend/ostatok-i-istochniki-materialov.md) | ✅ | Остаток ТЗ, найденные материалы, что положить для демо. |
+| [`ai-rag-pamyat.md`](./backend/ai-rag-pamyat.md) | ✅ | RAG, память и ingest учебного чата М20. |
+| [`ai-rag-datasety.md`](./backend/ai-rag-datasety.md) | ✅ | Аудит и выбор HF-датасетов для RAG М20. |
 | [`postman-collection.json`](./postman-collection.json) | 🔄 | Скелет коллекции API (v2.1); v3 — `backend/postman/collections/working-security-api/`. |
 
 ---

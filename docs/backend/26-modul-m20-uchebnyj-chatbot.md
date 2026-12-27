@@ -19,8 +19,9 @@
 
 ### API
 
-Specialist: CRUD courses, AI draft request, publish.
+Specialist: CRUD courses, AI draft request, publish, preview `POST …/chatbot_courses/{id}/messages`.
 Public: `/api/v1/public/courses/{token}/messages` (state machine диалога).
+RAG/память/поиск: [`ai-rag-pamyat.md`](ai-rag-pamyat.md). Датасеты: [`ai-rag-datasety.md`](ai-rag-datasety.md). В ответе чата: `agent_status`, `steps[]`, `citations[]`.
 
 ### Infrastructure
 

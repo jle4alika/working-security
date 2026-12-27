@@ -6,6 +6,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -786,3 +787,44 @@ class ChatbotCourseModel(_OrgModuleItemMixin, UUIDBase):
 
 class EquipmentUnitModel(_OrgModuleItemMixin, UUIDBase):
     __tablename__ = "equipment_units"
+
+
+class KnowledgeChunkModel(UUIDBase):
+    __tablename__ = "knowledge_chunks"
+    __table_args__ = (
+        UniqueConstraint(
+            "source", "source_id", "chunk_index", name="uq_knowledge_chunks_source_chunk"
+        ),
+    )
+
+    source: Mapped[str] = mapped_column(String(128), index=True)
+    source_id: Mapped[str] = mapped_column(String(255))
+    chunk_index: Mapped[int] = mapped_column(Integer, default=0)
+    content: Mapped[str] = mapped_column(Text)
+    extra_metadata: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, default=dict)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(1536), nullable=True)
+
+
+class AgentMemoryModel(UUIDBase):
+    __tablename__ = "agent_memory"
+
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), nullable=True, index=True
+    )
+    user_key: Mapped[str] = mapped_column(String(128), default="")
+    session_key: Mapped[str] = mapped_column(String(128), default="", index=True)
+    scope: Mapped[str] = mapped_column(String(32), default="session")
+    content: Mapped[str] = mapped_column(Text)
+    extra_metadata: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB, default=dict)
+
+
+class AgentPromptTemplateModel(UUIDBase):
+    __tablename__ = "agent_prompt_templates"
+    __table_args__ = (
+        UniqueConstraint("code", "version", name="uq_agent_prompt_templates_code_version"),
+    )
+
+    code: Mapped[str] = mapped_column(String(64), index=True)
+    system_prompt: Mapped[str] = mapped_column(Text)
+    version: Mapped[str] = mapped_column(String(32), default="1")
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)

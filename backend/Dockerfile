@@ -15,8 +15,10 @@ RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
 
 WORKDIR /app
 
-COPY pyproject.toml poetry.lock ./
+COPY pyproject.toml poetry.lock alembic.ini ./
+COPY alembic ./alembic
 COPY api ./api
+COPY templates ./templates
 
 RUN poetry install --only main --no-ansi --no-root \
     && poetry install --only main --no-ansi \
@@ -32,7 +34,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY --from=builder /app/.venv /app/.venv
+COPY alembic.ini ./
+COPY alembic ./alembic
 COPY api ./api
+COPY templates ./templates
+
+ENV PYTHONPATH=/app:/app/api
 
 EXPOSE 8000
 

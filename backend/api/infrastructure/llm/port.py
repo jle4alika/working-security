@@ -39,5 +39,9 @@ class AbstractLlmClient(ABC):
         course_title: str,
         course_context: str,
         history: list[LlmMessage] | None = None,
+        system_prompt: str | None = None,
+        rag_context: str = "",
+        web_context: str = "",
+        memory_context: str = "",
     ) -> LlmDraftResult:
-        """Ответ работнику только по опубликованному материалу курса."""
+        """Ответ работнику по курсу, RAG и найденным источникам."""

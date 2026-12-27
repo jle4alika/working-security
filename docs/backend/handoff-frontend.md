@@ -89,7 +89,7 @@ sequenceDiagram
 | M15 | Пульт | `GET /cockpit/summary`, `GET /cockpit/tasks`, `GET /cockpit/orgs/{org_id}/radar`, `GET /cockpit/feed` (?`organization_id=`), `GET /cockpit/orgs/{org_id}/feed`, **`POST /cockpit/reports/summary-word`**, `GET /cockpit/files/{file_id}`, **`POST /cockpit/orgs/{org_id}/share`** (`expires_at`, TTL `PUBLIC_COCKPIT_SHARE_TTL_DAYS`) | read-model без Rabbit; краткая Word-сводка в `files`; `radar`: направления по org (M02 просрочки нарушений, M05 даты в `payload`, M07 `blocks_training`; мед/аудит — `no_data` + `empty_reason`); `tasks` = события incident/permit (in-process) + просрочки M02/M05/M07; лента 90 дней; snapshot unique на user; `GET /public/cockpit-reports/{token}` — снимок radar/feed без ФИО, `employee_id` и заголовков событий (истёкший токен → 404); UI `/p/cockpit/:token` | `21`, `handoff-m15-pult.md` |
 | M16 | План мероприятий | `…/ot_plan` | годовой план/collect/budget; **`POST …/annual/{year}/documents/word`**, **`…/excel`** | `22` |
 | M17 | СФР | `…/sfr` | кейс/переносы/calculation; **`POST …/{case_id}/documents/word`**, **`…/excel`**; admin `GET/POST /admin/sfr/activities`, **`PATCH/DELETE /admin/sfr/activities/{id}`** | `23` |
-| M18–M21 | 3D / экзамен / чатбот / оборудование | `…/plant3d`, `…/exams`, `…/chatbot_courses`, `…/equipment` | M18: `…/plant3d/layers/catalog`, `…/{site_id}/layers`, **`POST …/plant3d/{site_id}/documents/word|excel`**; M19: `POST …/exams/{id}/public-link`, finish public; **`POST …/exams/{id}/documents/word|excel`**; M20: `…/ai-draft`, `…/publish`, `…/public-link`, public chat; **`POST …/chatbot_courses/{id}/documents/word|excel`**; M21: `…/equipment/{id}/qr`, inspections; **`POST …/equipment/{id}/documents/word|excel`** → `files` (краткая выгрузка) | `24`–`27` |
+| M18–M21 | 3D / экзамен / чатбот / оборудование | `…/plant3d`, `…/exams`, `…/chatbot_courses`, `…/equipment` | M18: `…/plant3d/layers/catalog`, `…/{site_id}/layers`, **`POST …/plant3d/{site_id}/documents/word|excel`**; M19: `POST …/exams/{id}/public-link`, finish public; **`POST …/exams/{id}/documents/word|excel`**; M20: `…/ai-draft`, `…/publish`, `…/public-link`, `POST …/chatbot_courses/{id}/messages`, public chat (`agent_status`, `steps[]`); **`POST …/chatbot_courses/{id}/documents/word|excel`**; M21: `…/equipment/{id}/qr`, inspections; **`POST …/equipment/{id}/documents/word|excel`** → `files` (краткая выгрузка) | `24`–`27` |
 | — | Файлы / jobs | `GET …/files/{file_id}` | `GET …/jobs/{task_id}` после async word / М04 generate; импорты М05 — `GET …/imports/jobs/{id}` | `33` |
 | — | Админка | `/admin/*` | `is_superuser` — запись; **`user_profiles.is_operator`** — чтение; **`GET /admin/audit-log`**; чек-лист CRUD + **DELETE** + import JSON/CSV; `PATCH/DELETE /admin/sfr/activities/{id}`; заявки (письмо оператору по SMTP); справочники; demo-pack Д; **`POST /admin/reference-imports/{kind}/validate\|apply`**, `GET …/jobs/{id}` (`committed_to_target: false`); UI `/admin/checklist`, `/admin/sfr-activities`, `/admin/reference-imports` | `31`, `32` |
 | — | Профиль/ПДн | `/profile/*`, `/privacy/*` | `POST /privacy/requests` (БД), `PATCH /privacy/me/consents` (`mailing_opt_in`) | `30` |
@@ -124,9 +124,9 @@ sequenceDiagram
 
 Линейная цепочка после merge параллельных веток от `75d970ff23dc`:
 
-`a5e0f31d2cae` → `75d970ff23dc` → … → `e2f3a4b5c6d7` → `f1a2b3c4d5e6` (cockpit events) → `f3b4c5d6e7f8` (`is_operator`) → `a1b2c3d4e5f9` (UUID/timestamp defaults) → **`c4d5e6f7a8b0` (`reference_import_jobs`, head)**.
+`a5e0f31d2cae` → `75d970ff23dc` → … → `e2f3a4b5c6d7` → `f1a2b3c4d5e6` (cockpit events) → `f3b4c5d6e7f8` (`is_operator`) → `a1b2c3d4e5f9` (UUID/timestamp defaults) → `c4d5e6f7a8b0` (`reference_import_jobs`) → **`d5e6f7a8b9c1` (pgvector RAG М20, head)**.
 
-На чистой БД: `make migrate` или `poetry run alembic upgrade head`. Одна голова: `alembic heads` → `c4d5e6f7a8b0`.
+На чистой БД: `make migrate` или `poetry run alembic upgrade head`. Одна голова: `alembic heads` → `d5e6f7a8b9c1`.
 
 ## Локальный стенд
 

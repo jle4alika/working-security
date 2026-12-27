@@ -184,6 +184,13 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     OPENAI_BASE_URL: str = ""
     OPENAI_MODEL: str = ""
+    OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
+    OPENAI_EMBEDDING_DIM: int = 1536
+    RAG_TOP_K: int = 5
+    RAG_MIN_SCORE: float = 0.32
+    WEB_SEARCH_ENABLED: bool = False
+    INGEST_MAX_ROWS: int = 80
+    AGENT_PROMPT_CODE: str = "ot_assistant_v1"
     PRIVACY_REQUEST_SLA_DAYS: int = 10
     EVENTS_ENABLED: bool = True
     CORS_ORIGINS: str = (

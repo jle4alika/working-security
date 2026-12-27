@@ -1148,6 +1148,23 @@
               }
             },
             {
+              "name": "POST Cabinet Course Messages",
+              "request": {
+                "method": "POST",
+                "url": "{{base_url}}/orgs/{{{org_id}}}/chatbot_courses/{{course_id}}/messages",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                }
+              }
+            },
+            {
               "name": "POST Chatbot Public Link",
               "request": {
                 "method": "POST",

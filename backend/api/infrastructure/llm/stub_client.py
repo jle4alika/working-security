@@ -65,7 +65,12 @@ class StubLlmClient(AbstractLlmClient):
         course_title: str,
         course_context: str,
         history: list[LlmMessage] | None = None,
+        system_prompt: str | None = None,
+        rag_context: str = "",
+        web_context: str = "",
+        memory_context: str = "",
     ) -> LlmDraftResult:
+        del system_prompt, rag_context, web_context, memory_context
         title = course_title.strip() or "курс"
         lines = _lines(course_context)
         question = learner_text.strip()

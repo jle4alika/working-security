@@ -11,16 +11,24 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from application.chatbot.dialog import extend_chat, learner_context, step_lines
+from application.chatbot.agent import run_course_chat_turn
+from application.chatbot.dialog import learner_context, step_lines
 from common.exceptions.errors import AppError, NotFoundError
+from core.config import settings
 from domains.ot.infrastructure.models import (
     ChatbotCourseModel,
     CourseDialogStateModel,
     PublicShareTokenModel,
 )
+from domains.ot.infrastructure.persistence.agent_rag_store import (
+    SqlAlchemyKnowledgeSearch,
+    SqlAlchemyMemoryStore,
+    SqlAlchemyPromptStore,
+)
 from domains.ot.infrastructure.persistence.file_access import FileAccessService
 from infrastructure.llm.factory import get_llm_client
-from infrastructure.llm.port import LlmMessage
+from infrastructure.rag.embeddings import get_embedder
+from infrastructure.rag.web_search import get_web_search
 from presentation.v1.dependencies.module_access import require_module
 from presentation.v1.dependencies.org_access import OrgAccessContext, require_org_access
 from infrastructure.postgres.session import get_session
@@ -49,6 +57,68 @@ def _course_steps(course: ChatbotCourseModel) -> list[dict]:
         return published
     draft = (course.payload or {}).get("steps")
     return draft if isinstance(draft, list) else []
+
+
+def _openai_enabled() -> bool:
+    return bool((settings.OPENAI_API_KEY or settings.LLM_API_KEY).strip())
+
+
+async def _chat_turn(
+    session: AsyncSession,
+    *,
+    course: ChatbotCourseModel,
+    state: CourseDialogStateModel,
+    learner_text: str,
+    user_key: str,
+    session_key: str,
+    course_context: str,
+):
+    history = [
+        item for item in ((state.payload or {}).get("messages") or []) if isinstance(item, dict)
+    ]
+    if not learner_text.strip() and history:
+        last = str(history[-1].get("text") or "")
+        return {
+            "history": history,
+            "reply": last,
+            "provider": None,
+            "is_stub": None,
+            "agent_status": "done",
+            "steps": [],
+            "citations": [],
+        }
+    turn = await run_course_chat_turn(
+        learner_text=learner_text,
+        course_title=course.title or "",
+        course_context=course_context,
+        history=history,
+        llm=get_llm_client(),
+        embedder=get_embedder(),
+        knowledge=SqlAlchemyKnowledgeSearch(session),
+        web_search=get_web_search(),
+        prompts=SqlAlchemyPromptStore(session),
+        memory=SqlAlchemyMemoryStore(session),
+        organization_id=course.organization_id,
+        user_key=user_key,
+        session_key=session_key,
+        prompt_code=settings.AGENT_PROMPT_CODE,
+        rag_top_k=settings.RAG_TOP_K,
+        rag_min_score=settings.RAG_MIN_SCORE,
+        web_enabled=settings.WEB_SEARCH_ENABLED,
+        openai_enabled=_openai_enabled(),
+    )
+    payload = dict(state.payload or {})
+    payload["messages"] = turn.history
+    state.payload = payload
+    return {
+        "history": turn.history,
+        "reply": turn.reply,
+        "provider": turn.provider,
+        "is_stub": turn.is_stub,
+        "agent_status": turn.agent_status,
+        "steps": turn.steps,
+        "citations": turn.citations,
+    }
 
 
 @router.post("/orgs/{org_id}/chatbot_courses/{course_id}/ai-draft")
@@ -214,50 +284,29 @@ async def public_course_messages(
         await session.flush()
 
     if body.action == "chat":
-        history = [
-            item for item in ((state.payload or {}).get("messages") or []) if isinstance(item, dict)
-        ]
-        learner_text = body.text.strip()
-        reply_text = ""
-        provider = None
-        is_stub = None
-        if learner_text or not history:
-            result = get_llm_client().reply(
-                learner_text,
-                course_title=course.title or "",
-                course_context=learner_context(course.payload),
-                history=[
-                    LlmMessage(
-                        role=str(item.get("role") or "user"),
-                        text=str(item.get("text") or ""),
-                    )
-                    for item in history
-                    if str(item.get("text") or "").strip()
-                ],
-            )
-            history = extend_chat(
-                history,
-                user_text=learner_text,
-                assistant_text=result.text,
-            )
-            reply_text = result.text
-            provider = result.provider
-            is_stub = result.is_stub
-        elif history:
-            reply_text = str(history[-1].get("text") or "")
-        payload = dict(state.payload or {})
-        payload["messages"] = history
-        state.payload = payload
+        turn = await _chat_turn(
+            session,
+            course=course,
+            state=state,
+            learner_text=body.text.strip(),
+            user_key=learner_name or "anonymous",
+            session_key=f"public:{token}:{learner_name}",
+            course_context=learner_context(course.payload),
+        )
         await session.commit()
+        payload = dict(state.payload or {})
         return {
             "step_index": state.step_index,
             "finished": payload.get("status") == "completed",
-            "message": {"text": reply_text},
+            "message": {"text": turn["reply"]},
             "buttons": [],
-            "messages": history,
-            "reply": reply_text,
-            "provider": provider,
-            "is_stub": is_stub,
+            "messages": turn["history"],
+            "reply": turn["reply"],
+            "provider": turn["provider"],
+            "is_stub": turn["is_stub"],
+            "agent_status": turn["agent_status"],
+            "steps": turn["steps"],
+            "citations": turn["citations"],
         }
 
     if body.action == "restart":
@@ -286,6 +335,64 @@ async def public_course_messages(
         "reply": "",
         "provider": None,
         "is_stub": None,
+        "agent_status": None,
+        "steps": [],
+        "citations": [],
+    }
+
+
+@router.post("/orgs/{org_id}/chatbot_courses/{course_id}/messages")
+async def cabinet_course_messages(
+    org_id: UUID,
+    course_id: UUID,
+    body: PublicCourseMessageBody,
+    session: AsyncSession = Depends(get_session),
+    ctx: OrgAccessContext = Depends(require_org_access),
+    __=Depends(require_module("M20")),
+):
+    course = await _require_course(
+        session, org_id=org_id, course_id=course_id, owner_user_id=ctx.user_id
+    )
+    session_key = f"cabinet:{course_id}:{ctx.user_id}"
+    share_token = f"cab:{course_id}"
+    state_q = await session.execute(
+        select(CourseDialogStateModel).where(
+            CourseDialogStateModel.course_id == course.id,
+            CourseDialogStateModel.share_token == share_token,
+            CourseDialogStateModel.learner_name == str(ctx.user_id),
+        )
+    )
+    state = state_q.scalar_one_or_none()
+    if not state:
+        state = CourseDialogStateModel(
+            course_id=course.id,
+            organization_id=course.organization_id,
+            share_token=share_token,
+            learner_name=str(ctx.user_id),
+            step_index=0,
+            payload={},
+        )
+        session.add(state)
+        await session.flush()
+    context = learner_context(course.payload) or step_lines(_course_steps(course))
+    turn = await _chat_turn(
+        session,
+        course=course,
+        state=state,
+        learner_text=body.text.strip(),
+        user_key=str(ctx.user_id),
+        session_key=session_key,
+        course_context=context,
+    )
+    await session.commit()
+    return {
+        "messages": turn["history"],
+        "reply": turn["reply"],
+        "provider": turn["provider"],
+        "is_stub": turn["is_stub"],
+        "agent_status": turn["agent_status"],
+        "steps": turn["steps"],
+        "citations": turn["citations"],
     }
 
 

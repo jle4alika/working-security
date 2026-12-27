@@ -62,20 +62,35 @@ class OpenAiLlmClient(AbstractLlmClient):
         course_title: str,
         course_context: str,
         history: list[LlmMessage] | None = None,
+        system_prompt: str | None = None,
+        rag_context: str = "",
+        web_context: str = "",
+        memory_context: str = "",
     ) -> LlmDraftResult:
+        context_parts = [
+            f"Курс: {course_title.strip() or 'курс'}",
+            f"Опубликованный материал:\n{course_context.strip()[:6000]}",
+        ]
+        if rag_context.strip():
+            context_parts.append(f"База знаний:\n{rag_context.strip()[:4000]}")
+        if web_context.strip():
+            context_parts.append(
+                "Результаты веб-поиска (цитируй URL, не выдумывай):\n" + web_context.strip()[:4000]
+            )
+        if memory_context.strip():
+            context_parts.append(f"Краткая память сессии:\n{memory_context.strip()[:1500]}")
         messages: list[dict[str, str]] = [
-            {"role": "system", "content": _REPLY_SYSTEM},
-            {
-                "role": "user",
-                "content": (
-                    f"Курс: {course_title.strip() or 'курс'}\n"
-                    f"Опубликованный материал:\n{course_context.strip()[:6000]}"
-                ),
-            },
+            {"role": "system", "content": (system_prompt or _REPLY_SYSTEM).strip()},
+            {"role": "user", "content": "\n\n".join(context_parts)},
         ]
         for item in (history or [])[-8:]:
-            role = "assistant" if item.role == "assistant" else "user"
-            text = item.text.strip()
+            if isinstance(item, dict):
+                raw_role = str(item.get("role") or "user")
+                text = str(item.get("text") or "").strip()
+            else:
+                raw_role = item.role
+                text = item.text.strip()
+            role = "assistant" if raw_role == "assistant" else "user"
             if text:
                 messages.append({"role": role, "content": text[:2000]})
         prompt = learner_text.strip() or (

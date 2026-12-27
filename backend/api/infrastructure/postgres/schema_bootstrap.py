@@ -35,7 +35,7 @@ def _run_alembic_upgrade() -> None:
     ]
     subprocess.run(
         cmd,
-        cwd=_REPO_ROOT,
+        cwd=_BACKEND_ROOT,
         check=True,
         env={
             **os.environ,
