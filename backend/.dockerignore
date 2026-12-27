@@ -8,6 +8,7 @@
 **/.mypy_cache
 **/.ruff_cache
 **/*.md
+!README.md
 .env
 .env.*
 deploy
