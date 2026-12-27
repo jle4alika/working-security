@@ -15,13 +15,12 @@ RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
 
 WORKDIR /app
 
-COPY pyproject.toml poetry.lock alembic.ini ./
+COPY pyproject.toml poetry.lock alembic.ini README.md ./
 COPY alembic ./alembic
 COPY api ./api
 COPY templates ./templates
 
-RUN poetry install --only main --no-ansi --no-root \
-    && poetry install --only main --no-ansi \
+RUN poetry install --only main --no-ansi \
     && rm -rf "$POETRY_CACHE_DIR"
 
 
