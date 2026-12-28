@@ -15,8 +15,18 @@ import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { FileUploadField } from '@/shared/ui/file-upload-field'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import {
   Table,
   TableBody,
@@ -122,8 +132,8 @@ export function AuditDetailPage() {
         <Alert>
           <AlertTitle>Нет сети</AlertTitle>
           <AlertDescription>
-            Новые пункты и смена ответа сохраняются в локальную очередь и уйдут на сервер при
-            синхронизации.
+            Новые пункты и смена ответа сохраняются в локальную очередь и отправятся в кабинет, когда
+            появится интернет и вы синхронизируете очередь.
           </AlertDescription>
         </Alert>
       ) : null}
@@ -157,21 +167,30 @@ export function AuditDetailPage() {
               <CardDescription>Выберите пункт справочника и отметьте ответ.</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
+              {uploadPhoto.isError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    <UserFacingError
+                      error={uploadPhoto.error}
+                      fallback="Не удалось загрузить фото к пункту."
+                    />
+                  </AlertDescription>
+                </Alert>
+              ) : null}
               <div className="flex flex-col gap-2">
                 <Label htmlFor="checklist-id">Пункт чек-листа</Label>
-                <select
-                  id="checklist-id"
-                  className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-                  value={newChecklistId}
-                  onChange={(event) => setNewChecklistId(event.target.value)}
-                >
-                  <option value="">— выберите —</option>
-                  {(checklistQuery.data ?? []).map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {checklistOptionLabel(row.text)}
-                    </option>
-                  ))}
-                </select>
+                <Select value={newChecklistId || undefined} onValueChange={setNewChecklistId}>
+                  <SelectTrigger id="checklist-id" className="h-10 w-full">
+                    <SelectValue placeholder="— выберите —" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(checklistQuery.data ?? []).map((row) => (
+                      <SelectItem key={row.id} value={row.id}>
+                        {checklistOptionLabel(row.text)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="answer">Ответ</Label>
@@ -256,14 +275,15 @@ export function AuditDetailPage() {
                                 Скачать фото {index + 1}
                               </Button>
                             ))}
-                            <Input
-                              type="file"
+                            <FileUploadField
+                              hideLabel
+                              chooseLabel="Добавить фото"
+                              changeLabel="Другое фото"
                               accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                              aria-label="Загрузить фото к пункту"
                               disabled={uploadPhoto.isPending}
-                              onChange={(event) => {
-                                const file = event.target.files?.[0]
-                                event.target.value = ''
+                              buttonSize="sm"
+                              resetOnSelect
+                              onFileChange={(file) => {
                                 if (!file) return
                                 uploadPhoto.mutate({ itemId: row.id, file })
                               }}
@@ -317,7 +337,11 @@ export function AuditDetailPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {planQuery.isLoading ? (
-                <p className="text-sm text-muted-foreground">Загрузка плана…</p>
+                <div className="flex flex-col gap-2" role="status" aria-busy="true">
+                  <Skeleton className="h-11 w-full rounded-lg" />
+                  <Skeleton className="h-11 w-full rounded-lg" />
+                  <Skeleton className="h-11 w-4/5 rounded-lg" />
+                </div>
               ) : null}
               {planQuery.isError ? (
                 <p className="text-sm text-destructive">{queryErrorMessage(planQuery.error)}</p>

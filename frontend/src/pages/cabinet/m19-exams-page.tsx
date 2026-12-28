@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Input } from '@/shared/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { EmptyStateCard, MotionTableRow } from '@/shared/ui/visual-states'
 
 type Props = {
@@ -89,7 +90,10 @@ export function M19ExamsPage({ orgId, subscription }: Props) {
         </CardHeader>
         <CardContent>
           {(examsQuery.data?.length ?? 0) === 0 ? (
-            <EmptyStateCard title="Сессий пока нет" description="Создайте первую сессию для проверки знаний." />
+            <EmptyStateCard
+              title="Сессий пока нет"
+              description="Введите название в блоке «Новая экзаменационная сессия» выше и нажмите «Создать сессию»."
+            />
           ) : (
             <Table>
               <TableHeader>
@@ -170,7 +174,9 @@ export function M19ExamsPage({ orgId, subscription }: Props) {
       ) : null}
 
       {publicLink.error ? (
-        <p className="text-sm text-destructive">{publicLink.error.message}</p>
+        <p className="text-sm text-destructive">
+          <UserFacingError error={publicLink.error} fallback="Не удалось получить ссылку на экзамен." />
+        </p>
       ) : null}
     </ModuleCabinetShell>
   )

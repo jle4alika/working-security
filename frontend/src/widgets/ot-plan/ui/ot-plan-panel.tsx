@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { ModuleRequestState } from '@/shared/ui/module-request-state'
+import { EmptyStateCard } from '@/shared/ui/visual-states'
 import {
   Table,
   TableBody,
@@ -262,7 +263,12 @@ function PlanItemsTable({
   onTrace: (item: OtPlanItem) => void
 }) {
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">Нет данных</p>
+    return (
+      <EmptyStateCard
+        title="Пунктов плана пока нет"
+        description="Нажмите «Собрать из модулей» или введите название вручную и «Добавить» выше."
+      />
+    )
   }
 
   return (

@@ -3,6 +3,15 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(220%);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -49,6 +58,7 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
     --shadow-elevated: 0 1px 2px oklch(0.3 0.02 255 / 6%), 0 12px 32px oklch(0.28 0.02 255 / 7%);
+    --animate-skeleton-shimmer: skeleton-shimmer 1.35s ease-in-out infinite;
 }
 
 /* Охрана труда: цельное поле от тёплого светло-серого к холодноватому,

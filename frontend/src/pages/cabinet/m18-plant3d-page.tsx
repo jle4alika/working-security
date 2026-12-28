@@ -79,7 +79,8 @@ export function M18Plant3dPage({ orgId, subscription }: Props) {
         <CardHeader>
           <CardTitle>Карта площадки</CardTitle>
           <CardDescription>
-            Слои берутся из API площадки. Если у точки нет координат, она ставится на сетку.
+            Слои подгружаются из карточки площадки. Если у точки нет координат, она отображается на сетке
+            схемы.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

@@ -4,7 +4,7 @@ import type { SfrActivity } from '@/entities/admin'
 import { useAdminSfrActivities } from '@/features/admin/hooks/use-admin-sfr-activities'
 import { useCurrentUser } from '@/features/admin/hooks/use-current-user'
 import { WriteForbiddenAlert } from '@/features/admin/ui/write-forbidden-alert'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -61,7 +61,7 @@ export function AdminSfrActivitiesPage() {
       <Alert variant="destructive">
         <AlertTitle>Ошибка загрузки мероприятий СФР</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? query.error.message : 'Повторите позже'}
+          <UserFacingError error={query.error} fallback="Не удалось загрузить справочник. Повторите позже." />
         </AlertDescription>
       </Alert>
     )

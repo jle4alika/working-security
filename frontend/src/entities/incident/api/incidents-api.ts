@@ -1,4 +1,5 @@
 import type {
+  IncidentAttachment,
   IncidentCase,
   IncidentStage,
   IncidentsAnalytics,
@@ -74,4 +75,26 @@ export function downloadIncidentExcel(orgId: string, caseId: string): Promise<vo
     { method: 'POST' },
     `incident-${caseId}.xlsx`,
   ).then(() => undefined)
+}
+
+export function fetchIncidentAttachments(
+  orgId: string,
+  caseId: string,
+): Promise<IncidentAttachment[]> {
+  return apiRequest<IncidentAttachment[]>(orgApiPath(orgId, `incidents/${caseId}/attachments`))
+}
+
+export function uploadIncidentAttachment(
+  orgId: string,
+  caseId: string,
+  file: File,
+  caption?: string,
+): Promise<{ download_path: string }> {
+  const body = new FormData()
+  body.append('file', file)
+  if (caption?.trim()) body.append('caption', caption.trim())
+  return apiRequest<{ download_path: string }>(
+    orgApiPath(orgId, `incidents/${caseId}/attachments/upload`),
+    { method: 'POST', body },
+  )
 }

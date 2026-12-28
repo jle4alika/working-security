@@ -11,6 +11,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import { Textarea } from '@/shared/ui/textarea'
 import { vitrinaSectionClass } from '@/widgets/public-landing/ui/section-heading'
 
@@ -164,22 +171,25 @@ export function IndividualContactSection() {
 
               <Field>
                 <FieldLabel htmlFor="contact-tariff">Тариф</FieldLabel>
-                <select
-                  id="contact-tariff"
-                  className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-                  value={tariffCode}
-                  onChange={(event) => setTariffCode(event.target.value)}
+                <Select
+                  value={tariffCode || '__none__'}
+                  onValueChange={(next) => setTariffCode(next === '__none__' ? '' : next)}
                 >
-                  <option value="">Без тарифа</option>
-                  {(billing?.tariffs ?? []).map((tariff) => (
-                    <option key={tariff.code} value={tariff.code}>
-                      {tariff.name}
-                    </option>
-                  ))}
-                  {tariffCode && !(billing?.tariffs ?? []).some((tariff) => tariff.code === tariffCode) ? (
-                    <option value={tariffCode}>{tariffCode}</option>
-                  ) : null}
-                </select>
+                  <SelectTrigger id="contact-tariff" className="w-full">
+                    <SelectValue placeholder="Без тарифа" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Без тарифа</SelectItem>
+                    {(billing?.tariffs ?? []).map((tariff) => (
+                      <SelectItem key={tariff.code} value={tariff.code}>
+                        {tariff.name}
+                      </SelectItem>
+                    ))}
+                    {tariffCode && !(billing?.tariffs ?? []).some((tariff) => tariff.code === tariffCode) ? (
+                      <SelectItem value={tariffCode}>{tariffCode}</SelectItem>
+                    ) : null}
+                  </SelectContent>
+                </Select>
                 <FieldDescription>
                   С карточки тарифа поле уже заполнено. Пустое значение — заявка без тарифа.
                 </FieldDescription>
@@ -187,18 +197,24 @@ export function IndividualContactSection() {
 
               <Field>
                 <FieldLabel htmlFor="contact-method">Способ связи</FieldLabel>
-                <select
-                  id="contact-method"
-                  className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-                  value={contactMethod}
-                  onChange={(event) => setContactMethod(event.target.value)}
+                <Select
+                  value={contactMethod || '__unset__'}
+                  onValueChange={(next) => setContactMethod(next === '__unset__' ? '' : next)}
                 >
-                  {CONTACT_METHODS.map((method) => (
-                    <option key={method.value || 'empty'} value={method.value}>
-                      {method.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="contact-method" className="w-full">
+                    <SelectValue placeholder="Не указан" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CONTACT_METHODS.map((method) => (
+                      <SelectItem
+                        key={method.value || '__unset__'}
+                        value={method.value || '__unset__'}
+                      >
+                        {method.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
 
               <Field>

@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/config/routes'
 import { useLogin } from '@/features/auth'
-import { ApiError } from '@/shared/api/client'
 import { Button } from '@/shared/ui/button'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
 import { AuthLayout, authControlClassName, authSubmitClassName } from '@/widgets/auth/ui/auth-layout'
@@ -18,8 +18,7 @@ export function LoginPage() {
 
   const login = useLogin({ email, password, from })
 
-  const errorMessage =
-    login.error instanceof ApiError ? login.error.message : login.error ? 'Не удалось войти' : null
+  const loginError = login.error ?? null
 
   return (
     <AuthLayout title="Вход" description="Почта или имя для входа и пароль от кабинета специалиста">
@@ -31,7 +30,7 @@ export function LoginPage() {
         }}
       >
         <FieldGroup className="gap-5">
-          <Field data-invalid={Boolean(errorMessage)}>
+          <Field data-invalid={Boolean(loginError)}>
             <FieldLabel htmlFor="login-email" className="text-base">
               Почта или имя для входа
             </FieldLabel>
@@ -44,7 +43,7 @@ export function LoginPage() {
               placeholder="name@company.ru или ivanov"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              aria-invalid={Boolean(errorMessage)}
+              aria-invalid={Boolean(loginError)}
               className={authControlClassName}
             />
           </Field>
@@ -62,8 +61,10 @@ export function LoginPage() {
               className={authControlClassName}
             />
           </Field>
-          {errorMessage ? (
-            <FieldDescription className="text-base text-destructive">{errorMessage}</FieldDescription>
+          {loginError ? (
+            <FieldDescription className="text-base text-destructive">
+              <UserFacingError error={loginError} fallback="Не удалось войти. Проверьте почту и пароль." />
+            </FieldDescription>
           ) : null}
         </FieldGroup>
         <Button type="submit" size="lg" className={authSubmitClassName} disabled={login.isPending}>

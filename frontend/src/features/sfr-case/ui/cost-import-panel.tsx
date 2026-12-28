@@ -7,6 +7,7 @@ import { parseRubToKopecks } from '@/shared/lib/format-money'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { OptionsSelect } from '@/shared/ui/options-select'
 import { ApiError } from '@/shared/api/client'
 
 const SOURCE_MODULES = [
@@ -57,18 +58,15 @@ export function CostImportPanel({ orgId, caseId, onUpdated }: CostImportPanelPro
       </p>
       <div>
         <Label htmlFor="sfr-source-module">Источник</Label>
-        <select
+        <OptionsSelect
           id="sfr-source-module"
-          className="border-input bg-background flex h-10 w-full rounded-lg border px-3 text-sm"
           value={module}
-          onChange={(e) => setModule(e.target.value)}
-        >
-          {SOURCE_MODULES.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={setModule}
+          options={SOURCE_MODULES.map((item) => ({
+            value: item.id,
+            label: item.label,
+          }))}
+        />
       </div>
       <div>
         <Label htmlFor="sfr-amount">Сумма, ₽</Label>

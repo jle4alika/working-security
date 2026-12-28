@@ -9,6 +9,7 @@ import {
   downloadPpeIssueWord,
   fetchOverdueReplacements,
   fetchPpeIssues,
+  patchPpeIssue,
   searchEtn,
 } from '@/entities/ppe'
 import { fetchRiskCards } from '@/entities/risk-assessment'
@@ -99,6 +100,29 @@ export function usePpe({ orgId, etnQuery, etnCode, newTitle }: UsePpeArgs) {
       toast.error(readableError(error, 'Не удалось скачать таблицу.')),
   })
 
+  const patchMutation = useMutation({
+    mutationFn: (vars: {
+      issueId: string
+      title?: string
+      status?: string
+      wearDays?: number
+      sizeLabel?: string
+    }) =>
+      patchPpeIssue(orgId, vars.issueId, {
+        title: vars.title,
+        status: vars.status,
+        wear_days: vars.wearDays,
+        size_label: vars.sizeLabel,
+      }),
+    onSuccess: () => {
+      toast.success('Запись о выдаче обновлена')
+      void queryClient.invalidateQueries({ queryKey: ['ppe', orgId] })
+      void queryClient.invalidateQueries({ queryKey: ['ppe-overdue', orgId] })
+    },
+    onError: (error: Error) =>
+      toast.error(readableError(error, 'Не удалось сохранить изменения.')),
+  })
+
   return {
     issuesQuery,
     overdueQuery,
@@ -109,5 +133,6 @@ export function usePpe({ orgId, etnQuery, etnCode, newTitle }: UsePpeArgs) {
     fromRiskMutation,
     wordMutation,
     excelMutation,
+    patchMutation,
   }
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { readableError } from '@/shared/lib/ru-labels'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { EmptyStateCard } from '@/shared/ui/visual-states'
 import { Skeleton } from '@/shared/ui/skeleton'
 
@@ -11,6 +11,7 @@ type QueryStateProps = {
   isEmpty?: boolean
   emptyTitle?: string
   emptyDescription?: string
+  emptyAction?: ReactNode
   skeleton?: ReactNode
   children: ReactNode
 }
@@ -21,6 +22,7 @@ export function QueryState({
   isEmpty = false,
   emptyTitle = 'Нет данных',
   emptyDescription,
+  emptyAction,
   skeleton,
   children,
 }: QueryStateProps) {
@@ -40,7 +42,10 @@ export function QueryState({
       <Alert variant="destructive">
         <AlertTitle>Не удалось загрузить данные</AlertTitle>
         <AlertDescription>
-          {readableError(error, 'Проверьте соединение и обновите страницу. Если запись должна быть, откройте раздел ещё раз из меню кабинета.')}
+          <UserFacingError
+            error={error}
+            fallback="Проверьте соединение и обновите страницу. Если запись должна быть, откройте раздел ещё раз из меню кабинета."
+          />
         </AlertDescription>
       </Alert>
     )
@@ -48,10 +53,7 @@ export function QueryState({
 
   if (isEmpty) {
     return (
-      <EmptyStateCard
-        title={emptyTitle}
-        description={emptyDescription}
-      />
+      <EmptyStateCard title={emptyTitle} description={emptyDescription} action={emptyAction} />
     )
   }
 

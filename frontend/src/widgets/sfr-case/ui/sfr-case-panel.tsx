@@ -11,6 +11,7 @@ import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { OptionsSelect } from '@/shared/ui/options-select'
 import {
   Table,
   TableBody,
@@ -19,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui/table'
+import { EmptyStateCard } from '@/shared/ui/visual-states'
 
 type SfrModulePageProps = {
   orgId: string
@@ -97,7 +99,10 @@ export function SfrModulePage({ orgId }: SfrModulePageProps) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Нет данных — создайте первый кейс</p>
+                  <EmptyStateCard
+                    title="Кейсов пока нет"
+                    description="Заполните форму «Новый кейс» ниже и нажмите «Создать кейс»."
+                  />
                 )}
 
                 <CreateCaseForm
@@ -120,7 +125,7 @@ export function SfrModulePage({ orgId }: SfrModulePageProps) {
                 <AugustDeadlineBanner reportDeadline={reportDeadline} />
                 {!reportDeadline ? (
                   <p className="text-sm text-muted-foreground">
-                    Дата сдачи отчёта приходит в ответе на создание кейса. В списке кейсов сервер её не отдаёт.
+                    Дату сдачи отчёта видно сразу после создания заявки; в общем списке кейсов она не показывается.
                   </p>
                 ) : null}
 
@@ -227,18 +232,15 @@ function CreateCaseForm(props: {
         onChange={(e) => props.setFiscalYear(Number.parseInt(e.target.value, 10))}
       />
       <Label htmlFor="sfr-mode">Как считать лимит</Label>
-      <select
+      <OptionsSelect
         id="sfr-mode"
-        className="border-input bg-background flex h-10 w-full rounded-lg border px-3 text-sm"
         value={props.calculationMode}
-        onChange={(e) => props.setCalculationMode(e.target.value as SfrCalculationMode)}
-      >
-        {MODE_OPTIONS.map((mode) => (
-          <option key={mode.value} value={mode.value}>
-            {mode.label}
-          </option>
-        ))}
-      </select>
+        onValueChange={(value) => props.setCalculationMode(value as SfrCalculationMode)}
+        options={MODE_OPTIONS.map((mode) => ({
+          value: mode.value,
+          label: mode.label,
+        }))}
+      />
       <Label htmlFor="sfr-payroll">Фонд оплаты труда за год, ₽</Label>
       <Input
         id="sfr-payroll"

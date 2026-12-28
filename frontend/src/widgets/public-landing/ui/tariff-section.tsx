@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ROUTES } from '@/shared/config/routes'
 import { orgLimitLabel, type BillingPeriod, type PublicTariff } from '@/entities/public-billing'
 import { formatRub, usePublicBilling } from '@/features/public-billing'
-import { readableError } from '@/shared/lib/ru-labels'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { cn } from '@/shared/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
@@ -127,7 +127,7 @@ export function TariffSection() {
         <Alert variant="destructive">
           <AlertTitle>Не удалось загрузить тарифы</AlertTitle>
           <AlertDescription className="flex flex-col gap-3">
-            <span>{readableError(error, 'Не удалось загрузить тарифы. Обновите страницу.')}</span>
+            <UserFacingError error={error} fallback="Не удалось загрузить тарифы. Обновите страницу." />
             <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => refetch()}>
               Повторить
             </Button>

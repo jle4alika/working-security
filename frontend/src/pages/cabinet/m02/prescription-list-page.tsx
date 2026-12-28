@@ -18,7 +18,7 @@ import {
 } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
-import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
+import { SelectableCardGrid } from '@/shared/ui/selectable-card-grid'
 import {
   Table,
   TableBody,
@@ -69,17 +69,19 @@ export function PrescriptionListPage() {
           </div>
           <div className="flex flex-col gap-2">
             <Label>Ступень</Label>
-            <ToggleGroup
-              type="single"
+            <SelectableCardGrid
+              aria-label="Ступень обхода"
+              compact
+              columns={2}
               value={stage}
-              onValueChange={(value) => value && setStage(value)}
-              variant="outline"
-            >
-              <ToggleGroupItem value="I">I</ToggleGroupItem>
-              <ToggleGroupItem value="II">II</ToggleGroupItem>
-              <ToggleGroupItem value="III">III</ToggleGroupItem>
-              <ToggleGroupItem value="specialist">Специалист ОТ</ToggleGroupItem>
-            </ToggleGroup>
+              onValueChange={setStage}
+              options={[
+                { value: 'I', title: 'I ступень' },
+                { value: 'II', title: 'II ступень' },
+                { value: 'III', title: 'III ступень' },
+                { value: 'specialist', title: 'Специалист ОТ' },
+              ]}
+            />
           </div>
         </div>
         <DialogFooter>

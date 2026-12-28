@@ -28,7 +28,7 @@ export function CockpitModulePage({ orgId }: CockpitModulePageProps) {
     summaryQuery.isLoading || radarQuery.isLoading || feedQuery.isLoading
 
   return (
-    <ModuleAccessGate orgId={orgId} error={gateError} isLoading={gateLoading} title="Пульт специалиста">
+    <ModuleAccessGate orgId={orgId} error={gateError} isLoading={false} title="Пульт специалиста">
       <ModuleRequestState isLoading={gateLoading} error={forbidden ? null : gateError}>
         <Tabs defaultValue="overview">
           <TabsList className="flex flex-wrap h-auto">

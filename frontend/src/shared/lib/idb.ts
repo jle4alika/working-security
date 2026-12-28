@@ -11,7 +11,7 @@ export type IdbStoreName = (typeof IDB_STORES)[keyof typeof IDB_STORES]
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Ошибка IndexedDB'))
+    request.onerror = () => reject(request.error ?? new Error('Не удалось прочитать данные на устройстве'))
   })
 }
 
@@ -34,7 +34,7 @@ export function openAppDb(): Promise<IDBDatabase> {
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => {
         dbPromise = null
-        reject(request.error ?? new Error('Не удалось открыть IndexedDB'))
+        reject(request.error ?? new Error('Не удалось открыть локальное хранилище на устройстве'))
       }
     })
   }

@@ -30,14 +30,15 @@ type ListSkeletonCardProps = {
 
 export function ListSkeletonCard({ title, rows = 4 }: ListSkeletonCardProps) {
   return (
-    <Card>
+    <Card className="border-border/80 shadow-sm" role="status" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Загрузка списка{title ? `: ${title}` : ''}</span>
       <CardHeader>
-        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-6 w-56" />
         {title ? <CardDescription>{title}</CardDescription> : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col gap-3">
         {Array.from({ length: rows }).map((_, index) => (
-          <Skeleton key={index} className="h-10 w-full" />
+          <Skeleton key={index} className="h-12 w-full rounded-lg" />
         ))}
       </CardContent>
     </Card>

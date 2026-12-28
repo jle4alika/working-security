@@ -23,6 +23,7 @@ from domains.ot.infrastructure.models import (
     TariffModuleAccessModel,
     TariffPlanModel,
 )
+from domains.users.infrastructure.manager import UserManager, get_user_manager
 from infrastructure.captcha.verify import reset_captcha_store_for_tests
 from infrastructure.postgres.session import get_session
 
@@ -316,6 +317,56 @@ async def test_register_requires_consents_and_rejects_digits_password(
         },
     )
     assert missing.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_register_normalizes_email_like_username(
+    client: AsyncClient,
+    app: FastAPI,
+    sample_user_model,
+) -> None:
+    reset_captcha_store_for_tests()
+    email = "regnorm-ot@example.com"
+    expected_username = "regnorm_ot_example_com"
+
+    session = AsyncMock()
+    session.add = MagicMock()
+    session.commit = AsyncMock()
+
+    user_manager = AsyncMock(spec=UserManager)
+    user_manager.users = MagicMock()
+    user_manager.users.is_username_taken = AsyncMock(return_value=False)
+    sample_user_model.email = email
+    sample_user_model.username = expected_username
+    user_manager.create = AsyncMock(return_value=sample_user_model)
+
+    async def _session_override():
+        yield session
+
+    async def _manager_override():
+        yield user_manager
+
+    app.dependency_overrides[get_session] = _session_override
+    app.dependency_overrides[get_user_manager] = _manager_override
+    try:
+        response = await client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": email,
+                "password": "Secret1!",
+                "username": email,
+                "full_name": "Иван Иванов",
+                "consents": [{"consent_type": "policy"}, {"consent_type": "offer"}],
+            },
+        )
+    finally:
+        app.dependency_overrides.pop(get_session, None)
+        app.dependency_overrides.pop(get_user_manager, None)
+
+    assert response.status_code == 201, response.text
+    assert response.json()["email"] == email
+    create_payload = user_manager.create.await_args.args[0]
+    assert create_payload.username == expected_username
 
 
 @pytest.mark.asyncio

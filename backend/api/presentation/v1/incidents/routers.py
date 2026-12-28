@@ -3,11 +3,12 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.config import settings
 from common.exceptions.errors import AppError, NotFoundError
 from domain.incidents.case_workflow import (
     CASE_KINDS,
@@ -19,6 +20,7 @@ from domain.incidents.case_workflow import (
     investigation_deadline,
 )
 from domains.ot.infrastructure.models import (
+    FileObjectModel,
     IncidentAttachmentModel,
     IncidentCaseModel,
     IncidentStageModel,
@@ -26,6 +28,7 @@ from domains.ot.infrastructure.models import (
 from domains.ot.infrastructure.persistence.file_access import FileAccessService
 from common.domain.events import IncidentCreatedEvent
 from infrastructure.events.domain_publisher import publish_domain_event
+from infrastructure.files.local_storage import LocalFileStorage
 from infrastructure.postgres.session import get_session
 from infrastructure.rabbitmq.queue_names import QUEUE_INCIDENT_CREATED
 from presentation.v1.dependencies.module_access import require_module
@@ -254,6 +257,35 @@ async def extend_investigation(
     return _case_json(row)
 
 
+@router.get("/orgs/{org_id}/incidents/{case_id}/attachments")
+async def list_incident_attachments(
+    org_id: UUID,
+    case_id: UUID,
+    session: AsyncSession = Depends(get_session),
+    ctx: OrgAccessContext = Depends(require_org_access),
+    _=Depends(require_module("M13")),
+):
+    await _require_case(session, org_id=org_id, case_id=case_id, owner_user_id=ctx.user_id)
+    r = await session.execute(
+        select(IncidentAttachmentModel, FileObjectModel)
+        .join(FileObjectModel, IncidentAttachmentModel.file_id == FileObjectModel.id)
+        .where(IncidentAttachmentModel.case_id == case_id)
+        .order_by(IncidentAttachmentModel.created_at.desc())
+    )
+    return [
+        {
+            "id": str(att.id),
+            "file_id": str(att.file_id),
+            "caption": att.caption,
+            "mime_type": f.mime_type,
+            "size_bytes": f.size_bytes,
+            "created_at": att.created_at.isoformat() if att.created_at else None,
+            "download_path": f"/api/v1/orgs/{org_id}/files/{f.id}",
+        }
+        for att, f in r.all()
+    ]
+
+
 @router.post("/orgs/{org_id}/incidents/{case_id}/attachments", status_code=201)
 async def add_incident_attachment(
     org_id: UUID,
@@ -269,6 +301,66 @@ async def add_incident_attachment(
     await session.commit()
     await session.refresh(att)
     return {"id": str(att.id), "file_id": str(att.file_id), "caption": att.caption}
+
+
+_INCIDENT_ATTACHMENT_MIMES = {
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "text/plain",
+}
+
+
+@router.post("/orgs/{org_id}/incidents/{case_id}/attachments/upload", status_code=201)
+async def upload_incident_attachment(
+    org_id: UUID,
+    case_id: UUID,
+    file: UploadFile = File(...),
+    caption: str = Form(default=""),
+    session: AsyncSession = Depends(get_session),
+    ctx: OrgAccessContext = Depends(require_org_access),
+    _=Depends(require_module("M13")),
+):
+    await _require_case(session, org_id=org_id, case_id=case_id, owner_user_id=ctx.user_id)
+    data = await file.read()
+    if len(data) > settings.AUDIT_MAX_PHOTO_BYTES:
+        raise AppError("Файл слишком большой. Максимум — 10 МБ.")
+    mime = file.content_type or "application/octet-stream"
+    if mime not in _INCIDENT_ATTACHMENT_MIMES and not mime.startswith("image/"):
+        raise AppError("Такой формат файла не подходит. Используйте PDF, Word, Excel или изображение.")
+    storage = LocalFileStorage()
+    suffix = ".bin"
+    if file.filename and "." in file.filename:
+        suffix = "." + file.filename.rsplit(".", 1)[-1].lower()
+    storage_key = storage.save_bytes(data, suffix=suffix)
+    file_row = FileObjectModel(
+        organization_id=org_id,
+        owner_user_id=ctx.user_id,
+        storage_key=storage_key,
+        mime_type=mime,
+        size_bytes=len(data),
+    )
+    session.add(file_row)
+    await session.flush()
+    att = IncidentAttachmentModel(
+        case_id=case_id,
+        file_id=file_row.id,
+        caption=caption.strip(),
+    )
+    session.add(att)
+    await session.commit()
+    await session.refresh(att)
+    return {
+        "id": str(att.id),
+        "file_id": str(att.file_id),
+        "caption": att.caption,
+        "download_path": f"/api/v1/orgs/{org_id}/files/{file_row.id}",
+    }
 
 
 @router.get("/orgs/{org_id}/incidents/analytics/summary")

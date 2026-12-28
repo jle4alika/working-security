@@ -26,3 +26,13 @@ export type IncidentsAnalytics = {
   by_severity: Record<string, number>
   days_without_accident: number | null
 }
+
+export type IncidentAttachment = {
+  id: string
+  file_id: string
+  caption: string
+  mime_type: string
+  size_bytes: number
+  created_at: string | null
+  download_path: string
+}

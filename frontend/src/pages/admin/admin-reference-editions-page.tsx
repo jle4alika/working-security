@@ -1,5 +1,5 @@
 import { useAdminReferenceEditions } from '@/features/admin/hooks/use-admin-reference-editions'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -25,7 +25,7 @@ export function AdminReferenceEditionsPage() {
       <Alert variant="destructive">
         <AlertTitle>Ошибка загрузки редакций</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? query.error.message : 'Повторите позже'}
+          <UserFacingError error={query.error} fallback="Не удалось загрузить редакции. Повторите позже." />
         </AlertDescription>
       </Alert>
     )

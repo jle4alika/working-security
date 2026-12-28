@@ -7,12 +7,15 @@ import { readableError } from '@/shared/lib/ru-labels'
 import {
   commitSoutImport,
   createSoutImport,
+  createSoutWorkplace,
   downloadSoutWorkplaceExcel,
   downloadSoutWorkplaceWord,
   fetchSoutImport,
   fetchSoutWorkplaces,
   patchSoutImportMapping,
+  patchSoutWorkplace,
   type SoutImportJob,
+  type SoutWorkplace,
 } from '@/entities/sout'
 import { downloadFgisXml } from '@/shared/api/file-download'
 
@@ -24,6 +27,16 @@ type UseSoutArgs = {
   activeJobId: string | null
   columnMapping: Record<string, string>
   onImportCreated: (job: SoutImportJob) => void
+  manualTitle: string
+  manualNumber: string
+  manualFactorGroup: string
+  manualAssessmentClass: string
+  selectedWorkplaceId: string | null
+  editTitle: string
+  editNumber: string
+  editFactorGroup: string
+  editAssessmentClass: string
+  onWorkplaceCreated: () => void
 }
 
 export function useSout({
@@ -34,6 +47,16 @@ export function useSout({
   activeJobId,
   columnMapping,
   onImportCreated,
+  manualTitle,
+  manualNumber,
+  manualFactorGroup,
+  manualAssessmentClass,
+  selectedWorkplaceId,
+  editTitle,
+  editNumber,
+  editFactorGroup,
+  editAssessmentClass,
+  onWorkplaceCreated,
 }: UseSoutArgs) {
   const queryClient = useQueryClient()
 
@@ -104,6 +127,65 @@ export function useSout({
     onError: (error: Error) => toast.error(error.message),
   })
 
+  const parseOptionalInt = (raw: string, label: string): number | undefined => {
+    const trimmed = raw.trim()
+    if (!trimmed) return undefined
+    const value = Number.parseInt(trimmed, 10)
+    if (!Number.isInteger(value)) {
+      throw new Error(`Укажите целое число в поле «${label}».`)
+    }
+    return value
+  }
+
+  const createWorkplaceMutation = useMutation({
+    mutationFn: async () => {
+      if (!manualTitle.trim()) {
+        throw new Error('Укажите название рабочего места.')
+      }
+      const factor_group = parseOptionalInt(manualFactorGroup, 'Группа факторов')
+      const assessment_class = parseOptionalInt(manualAssessmentClass, 'Класс условий труда')
+      return createSoutWorkplace(orgId, {
+        title: manualTitle.trim(),
+        payload: {
+          workplace_number: manualNumber.trim() || undefined,
+          factor_group,
+          assessment_class,
+        },
+      })
+    },
+    onSuccess: () => {
+      toast.success('Рабочее место добавлено')
+      onWorkplaceCreated()
+      void queryClient.invalidateQueries({ queryKey: ['sout', orgId] })
+    },
+    onError: (error: Error) =>
+      toast.error(readableError(error, 'Не удалось создать рабочее место.')),
+  })
+
+  const patchWorkplaceMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedWorkplaceId) {
+        throw new Error('Выберите рабочее место в таблице.')
+      }
+      const factor_group = parseOptionalInt(editFactorGroup, 'Группа факторов')
+      const assessment_class = parseOptionalInt(editAssessmentClass, 'Класс условий труда')
+      return patchSoutWorkplace(orgId, selectedWorkplaceId, {
+        title: editTitle.trim() || undefined,
+        workplace_number: editNumber.trim() || undefined,
+        factor_group: factor_group ?? null,
+        assessment_class: assessment_class ?? null,
+      })
+    },
+    onSuccess: (row: SoutWorkplace) => {
+      toast.success('Карточка рабочего места сохранена')
+      queryClient.setQueryData<SoutWorkplace[]>(['sout', orgId], (prev) =>
+        (prev ?? []).map((item) => (item.id === row.id ? row : item)),
+      )
+    },
+    onError: (error: Error) =>
+      toast.error(readableError(error, 'Не удалось сохранить рабочее место.')),
+  })
+
   const fgisMutation = useMutation({
     mutationFn: () => downloadFgisXml(orgId),
     onSuccess: () => toast.success('Файл для ФГИС СОУТ сохранён'),
@@ -130,6 +212,8 @@ export function useSout({
     startImportMutation,
     saveMappingMutation,
     commitMutation,
+    createWorkplaceMutation,
+    patchWorkplaceMutation,
     fgisMutation,
     wordMutation,
     excelMutation,

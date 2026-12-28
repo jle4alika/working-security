@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
+import { OptionsSelect } from '@/shared/ui/options-select'
 import { Textarea } from '@/shared/ui/textarea'
 
 const REQUEST_KINDS: { value: DataRequestKind; label: string }[] = [
@@ -107,18 +108,12 @@ export function ProfilePrivacyPage() {
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="req-kind">Вид обращения</FieldLabel>
-                <select
+                <OptionsSelect
                   id="req-kind"
-                  className="border-input bg-background h-10 w-full rounded-lg border px-3 text-sm"
                   value={kind}
-                  onChange={(event) => setKind(event.target.value as DataRequestKind)}
-                >
-                  {REQUEST_KINDS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={(next) => setKind(next as DataRequestKind)}
+                  options={REQUEST_KINDS}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="req-email">Электронная почта для ответа</FieldLabel>

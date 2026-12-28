@@ -9,13 +9,21 @@ import type {
 import { useAdminReferenceImports } from '@/features/admin/hooks/use-admin-reference-imports'
 import { useCurrentUser } from '@/features/admin/hooks/use-current-user'
 import { WriteForbiddenAlert } from '@/features/admin/ui/write-forbidden-alert'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/shared/ui/form'
+import { FilePicker } from '@/shared/ui/file-picker'
 import { Input } from '@/shared/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 
 const KIND_OPTIONS: { value: ReferenceImportKind; label: string }[] = [
   { value: 'appendix_g_employees', label: 'Приложение Г: работники' },
@@ -130,26 +138,29 @@ export function AdminReferenceImportsPage() {
             <FieldGroup className="grid gap-4 md:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="ri-kind">Тип пакета</FieldLabel>
-                <select
-                  id="ri-kind"
-                  className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
+                <Select
                   value={kind}
-                  onChange={(event) => setKind(event.target.value as ReferenceImportKind)}
+                  onValueChange={(next) => setKind(next as ReferenceImportKind)}
                 >
-                  {KIND_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="ri-kind" className="w-full">
+                    <SelectValue placeholder="Выберите тип пакета" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {KIND_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field>
                 <FieldLabel htmlFor="ri-file">Файл</FieldLabel>
-                <Input
+                <FilePicker
                   id="ri-file"
-                  type="file"
                   accept=".json,.xlsx,.zip,application/json"
-                  onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                  value={file}
+                  onFileChange={setFile}
                 />
               </Field>
               <Field>
@@ -230,7 +241,7 @@ export function AdminReferenceImportsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Статус задания</CardTitle>
-          <CardDescription>GET `/admin/reference-imports/jobs/{'{id}'}`</CardDescription>
+          <CardDescription>Статус фоновой задачи импорта обновляется автоматически по выбранному идентификатору.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <form
@@ -254,7 +265,7 @@ export function AdminReferenceImportsPage() {
             <Alert variant="destructive">
               <AlertTitle>Не удалось получить задание</AlertTitle>
               <AlertDescription>
-                {jobQuery.error instanceof ApiError ? jobQuery.error.message : 'Повторите позже'}
+                <UserFacingError error={jobQuery.error} fallback="Не удалось получить статус задачи. Повторите позже." />
               </AlertDescription>
             </Alert>
           ) : null}

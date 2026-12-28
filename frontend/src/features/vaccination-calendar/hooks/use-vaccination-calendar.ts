@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { fetchEmployees } from '@/entities/employee'
 import {
   bulkVaccination,
+  createVaccinationEvent,
   downloadVaccinationEventExcel,
   downloadVaccinationEventWord,
   fetchEmployeeVaccinationCard,
@@ -26,22 +27,34 @@ type UseVaccinationCalendarArgs = {
   orgId: string
   year: number
   visitTitle: string
-  bulkEmployeeId: string
+  bulkEmployeeIds: string[]
   bulkVaccine: string
   bulkDate: string
   setBulkOpen: (open: boolean) => void
+  onBulkCreated?: () => void
   cardEmployeeId: string
+  singleTitle: string
+  singleEmployeeId: string
+  singleVaccine: string
+  singleDate: string
+  onSingleCreated: () => void
 }
 
 export function useVaccinationCalendar({
   orgId,
   year,
   visitTitle,
-  bulkEmployeeId,
+  bulkEmployeeIds,
   bulkVaccine,
   bulkDate,
   setBulkOpen,
+  onBulkCreated,
   cardEmployeeId,
+  singleTitle,
+  singleEmployeeId,
+  singleVaccine,
+  singleDate,
+  onSingleCreated,
 }: UseVaccinationCalendarArgs) {
   const queryClient = useQueryClient()
 
@@ -90,6 +103,26 @@ export function useVaccinationCalendar({
     onError: (e: Error) => toast.error(e.message),
   })
 
+  const createMutation = useMutation({
+    mutationFn: () =>
+      createVaccinationEvent(orgId, {
+        title: singleTitle.trim() || `Прививка: ${singleVaccine.trim()}`,
+        payload: {
+          employee_id: singleEmployeeId,
+          vaccine_code: singleVaccine.trim(),
+          event_date: singleDate,
+          record_status: 'done',
+          schedule_year: year,
+        },
+      }),
+    onSuccess: () => {
+      toast.success('Запись прививки добавлена')
+      onSingleCreated()
+      refreshLists()
+    },
+    onError: (e: Error) => toast.error(readableError(e, 'Не удалось сохранить прививку.')),
+  })
+
   const bulkMutation = useMutation({
     mutationFn: (entries: BulkVaccinationEntry[]) =>
       bulkVaccination(orgId, {
@@ -99,10 +132,12 @@ export function useVaccinationCalendar({
       }),
     onSuccess: (res) => {
       toast.success(`Записано событий: ${res.created_count}`)
+      onBulkCreated?.()
       setBulkOpen(false)
       refreshLists()
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) =>
+      toast.error(readableError(e, 'Не удалось записать прививки после визита.')),
   })
 
   const wordMutation = useMutation({
@@ -119,19 +154,28 @@ export function useVaccinationCalendar({
       toast.error(readableError(error, 'Не удалось скачать таблицу.')),
   })
 
-  const submitBulk = () => {
-    if (!bulkEmployeeId || !bulkVaccine.trim()) {
+  const submitSingle = () => {
+    if (!singleEmployeeId || !singleVaccine.trim()) {
       toast.error('Укажите работника и вакцину')
       return
     }
-    bulkMutation.mutate([
-      {
-        employee_id: bulkEmployeeId,
-        vaccine_code: bulkVaccine.trim(),
+    createMutation.mutate()
+  }
+
+  const submitBulk = () => {
+    if (bulkEmployeeIds.length === 0 || !bulkVaccine.trim()) {
+      toast.error('Выберите хотя бы одного работника и укажите вакцину')
+      return
+    }
+    const vaccine = bulkVaccine.trim()
+    bulkMutation.mutate(
+      bulkEmployeeIds.map((employee_id) => ({
+        employee_id,
+        vaccine_code: vaccine,
         event_date: bulkDate,
         record_status: 'done',
-      },
-    ])
+      })),
+    )
   }
 
   return {
@@ -141,7 +185,9 @@ export function useVaccinationCalendar({
     employeesQuery,
     cardQuery,
     bulkMutation,
+    createMutation,
     patchStatus,
+    submitSingle,
     submitBulk,
     wordMutation,
     excelMutation,

@@ -16,9 +16,14 @@ export function CabinetHomePage() {
       <Card>
         <CardHeader>
           <CardTitle>Кабинет специалиста</CardTitle>
-          <CardDescription>Выберите раздел в меню слева или откройте пульт M15</CardDescription>
+          <CardDescription>
+            Документы и инструкции — в группе «Документы и контроль» (M03 — инструкции по должностям).
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
+          <Button asChild variant="secondary">
+            <Link to={cabinetModulePath(orgId, 'M03')}>Инструкции (M03)</Link>
+          </Button>
           <Button asChild>
             <Link to={cabinetModulePath(orgId, 'M15')}>Открыть пульт (M15)</Link>
           </Button>

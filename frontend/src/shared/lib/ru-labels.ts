@@ -59,6 +59,8 @@ const STATUS_LABELS: Record<string, string> = {
   immune: 'Есть иммунитет',
 }
 
+import { ApiError } from '@/shared/api/client'
+
 const IMPORT_TYPE_LABELS: Record<string, string> = {
   zup_employees: 'Выгрузка из 1С:ЗУП',
   employees_excel: 'Таблица Excel',
@@ -75,9 +77,32 @@ export function importTypeLabel(importType: string | null | undefined): string {
 }
 
 export function readableError(error: unknown, fallback: string): string {
-  const raw = error instanceof Error ? error.message.trim() : ''
+  if (error instanceof ApiError) {
+    return error.message
+  }
+  const raw = error instanceof Error ? error.message.trim() : typeof error === 'string' ? error.trim() : ''
   if (!raw || !hasCyrillic(raw)) return fallback
   return raw
+}
+
+/** Технические подробности для подсказки поддержке (не показывать основным текстом). */
+export function errorSupportDetails(error: unknown): string | null {
+  if (error == null) return null
+  const lines: string[] = []
+  if (error instanceof ApiError) {
+    lines.push(`Код ответа: ${error.status}`)
+    if (error.message.trim()) lines.push(error.message.trim())
+    return lines.join('\n')
+  }
+  if (error instanceof Error) {
+    if (error.message.trim()) lines.push(error.message.trim())
+    if (error.name && error.name !== 'Error') lines.push(`Тип: ${error.name}`)
+    return lines.length > 0 ? lines.join('\n') : null
+  }
+  if (typeof error === 'string' && error.trim()) {
+    return error.trim()
+  }
+  return String(error)
 }
 
 function hasCyrillic(value: string): boolean {

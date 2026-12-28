@@ -37,6 +37,7 @@ import { PublicEquipmentPage } from '@/pages/public-token/public-equipment-page'
 import { PublicExamPage } from '@/pages/public-token/public-exam-page'
 import { ProfilePrivacyPage } from '@/pages/profile/profile-privacy-page'
 import { cabinetM05M09Routes } from '@/app/routes/cabinet-m05-m09.routes'
+import { cabinetModuleSlugRoutes } from '@/app/routes/cabinet-module-slug-routes'
 import { CabinetShell } from '@/widgets/cabinet-shell/ui/cabinet-shell'
 import { PublicLayout } from '@/widgets/public-layout/ui/public-layout'
 
@@ -78,6 +79,7 @@ export function AppRoutes() {
             <Route path=":runId" element={<DocumentPackDetailPage />} />
           </Route>
           {cabinetM05M09Routes}
+          {cabinetModuleSlugRoutes}
           <Route path="m10" element={<M10RisksPage />} />
           <Route path="m11" element={<M11SoutPage />} />
           <Route path="m12" element={<M12PpePage />} />

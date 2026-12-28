@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import type { OrganizationDetails } from '@/entities/organization'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -70,9 +70,7 @@ export function OrganizationRequisitesCard({ orgId }: { orgId: string }) {
       <Alert variant="destructive">
         <AlertTitle>Карточка организации не открылась</AlertTitle>
         <AlertDescription>
-          {organizationQuery.error instanceof ApiError
-            ? organizationQuery.error.message
-            : 'Повторите позже'}
+          <UserFacingError error={organizationQuery.error} fallback="Не удалось загрузить карточку. Повторите позже." />
         </AlertDescription>
       </Alert>
     )
@@ -83,7 +81,7 @@ export function OrganizationRequisitesCard({ orgId }: { orgId: string }) {
       <CardHeader>
         <CardTitle>Реквизиты организации</CardTitle>
         <CardDescription>
-          Поля, которые сервер уже принимает в карточке. Пустое поле очищает сохранённое значение.
+          Реквизиты организации для документов и отчётов. Пустое поле при сохранении очищает ранее введённое значение.
         </CardDescription>
       </CardHeader>
       <CardContent>

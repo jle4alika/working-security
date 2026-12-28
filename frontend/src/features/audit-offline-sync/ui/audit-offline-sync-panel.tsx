@@ -11,6 +11,14 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
+import { ErrorSupportHint, UserFacingError } from '@/shared/ui/user-facing-error'
 
 type Props = {
   orgId: string
@@ -40,7 +48,8 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
       <CardHeader>
         <CardTitle>Офлайн-очередь проверок</CardTitle>
         <CardDescription>
-          Черновики хранятся в IndexedDB и уходят на сервер через POST …/audits/sync.
+          Черновики сохраняются на этом устройстве. Когда появится интернет, нажмите «Синхронизировать» — данные
+          попадут в кабинет организации.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -62,24 +71,40 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
           <Alert>
             <AlertTitle>Работа без сети</AlertTitle>
             <AlertDescription>
-              Сохраняйте черновики локально. Когда сеть появится, очередь отправится на сервер.
+              Продолжайте заполнять черновики — они останутся на устройстве. После подключения к интернету отправьте
+              очередь в кабинет.
             </AlertDescription>
           </Alert>
         ) : null}
 
         {lastResult ? (
           <Alert>
-            <AlertTitle>Результат синхронизации</AlertTitle>
+            <AlertTitle>Результат отправки</AlertTitle>
             <AlertDescription className="flex flex-col gap-1">
-              <span>Принято сервером: {lastResult.synced_count}</span>
+              <span>Принято в кабинет: {lastResult.synced_count}</span>
               {lastResult.skipped.length === 0 ? (
-                <span>Пропущенных записей нет.</span>
+                <span>Все черновики из очереди обработаны.</span>
               ) : (
-                lastResult.skipped.map((row) => (
-                  <span key={`${row.client_id}-${row.server_id}`}>
-                    {row.client_id}: {skipReasonLabel(row.reason)}
-                  </span>
-                ))
+                lastResult.skipped.map((row) => {
+                  const draftTitle =
+                    drafts.find((draft) => draft.client_id === row.client_id)?.title ?? 'Черновик'
+                  return (
+                    <span key={`${row.client_id}-${row.server_id}`}>
+                      {draftTitle}: {skipReasonLabel(row.reason)}
+                      {row.client_id || row.server_id ? (
+                        <ErrorSupportHint
+                          details={[
+                            row.client_id ? `Черновик: ${row.client_id}` : null,
+                            row.server_id ? `Запись в кабинете: ${row.server_id}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join('\n')}
+                          className="ml-1 align-middle"
+                        />
+                      ) : null}
+                    </span>
+                  )
+                })
               )}
             </AlertDescription>
           </Alert>
@@ -111,9 +136,10 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
 
         {draftsQuery.isError ? (
           <p className="text-sm text-destructive">
-            {draftsQuery.error instanceof Error
-              ? draftsQuery.error.message
-              : 'Не удалось прочитать очередь'}
+            <UserFacingError
+              error={draftsQuery.error}
+              fallback="Не удалось открыть локальную очередь. Обновите страницу."
+            />
           </p>
         ) : null}
 
@@ -128,7 +154,16 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
                     <p className="font-medium">{draft.title}</p>
                     <p className="text-sm text-muted-foreground">
                       Пунктов: {draft.item_results.length}
-                      {draft.server_id ? ` · сервер ${draft.server_id}` : ''}
+                      {draft.server_id ? (
+                        <>
+                          {' '}
+                          ·{' '}
+                          <span className="inline-flex items-center gap-0.5">
+                            Уже в кабинете
+                            <ErrorSupportHint details={`Запись: ${draft.server_id}`} />
+                          </span>
+                        </>
+                      ) : null}
                     </p>
                     <Badge
                       className="mt-2"
@@ -146,7 +181,12 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
                       </p>
                     ) : null}
                     {draft.last_error ? (
-                      <p className="mt-1 text-sm text-destructive">{draft.last_error}</p>
+                      <p className="mt-1 text-sm text-destructive">
+                        <UserFacingError
+                          error={draft.last_error}
+                          fallback="Не удалось отправить черновик. Повторите синхронизацию."
+                        />
+                      </p>
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -187,19 +227,18 @@ export function AuditOfflineSyncPanel({ orgId }: Props) {
                     )}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor={`draft-item-${draft.client_id}`}>Пункт чек-листа</Label>
-                      <select
-                        id={`draft-item-${draft.client_id}`}
-                        className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-                        value={checklistId}
-                        onChange={(event) => setChecklistId(event.target.value)}
-                      >
-                        <option value="">— выберите —</option>
-                        {(checklistQuery.data ?? []).map((row) => (
-                          <option key={row.id} value={row.id}>
-                            {row.text.trim() || 'Пункт без формулировки'}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={checklistId || undefined} onValueChange={setChecklistId}>
+                        <SelectTrigger id={`draft-item-${draft.client_id}`} className="h-10 w-full">
+                          <SelectValue placeholder="— выберите —" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(checklistQuery.data ?? []).map((row) => (
+                            <SelectItem key={row.id} value={row.id}>
+                              {row.text.trim() || 'Пункт без формулировки'}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Label htmlFor={`draft-answer-${draft.client_id}`}>Ответ</Label>
                       <Input
                         id={`draft-answer-${draft.client_id}`}

@@ -4,7 +4,7 @@ import type { RiskLevelThreshold } from '@/entities/admin'
 import { useAdminRiskLevels } from '@/features/admin/hooks/use-admin-risk-levels'
 import { useCurrentUser } from '@/features/admin/hooks/use-current-user'
 import { WriteForbiddenAlert } from '@/features/admin/ui/write-forbidden-alert'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -53,7 +53,7 @@ export function AdminRiskLevelsPage() {
       <Alert variant="destructive">
         <AlertTitle>Ошибка загрузки границ риска</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? query.error.message : 'Повторите позже'}
+          <UserFacingError error={query.error} fallback="Не удалось загрузить уровни риска. Повторите позже." />
         </AlertDescription>
       </Alert>
     )
@@ -72,14 +72,14 @@ export function AdminRiskLevelsPage() {
       <div>
         <h1 className="text-xl font-semibold">Границы уровней риска (М10)</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Пороги балла, которые сервер уже отдаёт для карт риска. Коды уровней не меняются.
+          Пороги балла для карт риска. Коды уровней в интерфейсе не редактируются.
         </p>
       </div>
 
       {draft.length === 0 ? (
         <Alert>
           <AlertTitle>Границ нет</AlertTitle>
-          <AlertDescription>Сервер не вернул ни одного уровня. Сохранять нечего.</AlertDescription>
+          <AlertDescription>Уровни риска не загрузились. Сохранять пока нечего.</AlertDescription>
         </Alert>
       ) : (
         <Card>

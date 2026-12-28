@@ -7,6 +7,14 @@ import type { DocumentFormCatalogItem } from '@/entities/public-document-forms'
 import { useDocumentFormsCatalog } from '@/features/public-document-forms'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { Label } from '@/shared/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import { Card, CardContent } from '@/shared/ui/card'
 import {
   Table,
@@ -89,22 +97,23 @@ export function DocumentFormsPage() {
 
       {selectCodes.length > 0 ? (
         <div className="flex max-w-xs flex-col gap-2">
-          <label htmlFor="document-forms-module" className="text-sm font-medium">
-            Модуль
-          </label>
-          <select
-            id="document-forms-module"
-            className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-            value={selectedCode}
-            onChange={(event) => setModuleCode(event.target.value)}
+          <Label htmlFor="document-forms-module">Модуль</Label>
+          <Select
+            value={selectedCode || '__all__'}
+            onValueChange={(next) => setModuleCode(next === '__all__' ? '' : next)}
           >
-            <option value="">Все модули</option>
-            {selectCodes.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="document-forms-module" className="w-full">
+              <SelectValue placeholder="Все модули" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Все модули</SelectItem>
+              {selectCodes.map((code) => (
+                <SelectItem key={code} value={code}>
+                  {code}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       ) : null}
 

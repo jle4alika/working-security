@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { type IncidentCase } from '@/entities/incident'
+import { downloadOrgFile } from '@/shared/api/file-download'
 import { statusLabel } from '@/shared/lib/ru-labels'
 import { useIncidents } from '@/features/incident'
 import { ModuleAccessGate } from '@/features/cabinet-module/ui/module-access-gate'
@@ -11,7 +12,15 @@ import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { EmptyStateCard } from '@/shared/ui/visual-states'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/shared/ui/field'
+import { FileUploadField } from '@/shared/ui/file-upload-field'
 import { Input } from '@/shared/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import {
   Table,
   TableBody,
@@ -34,6 +43,19 @@ const SEVERITY_LABELS: Record<string, string> = {
   fatal: 'Смертельная',
 }
 
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} Б`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} КБ`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`
+}
+
+function formatAttachmentDate(iso: string | null): string {
+  if (!iso) return '—'
+  const parsed = new Date(iso)
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10)
+  return parsed.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
+}
+
 export function M13IncidentsPage() {
   const { orgId: orgIdParam } = useParams<{ orgId: string }>()
   const orgId = orgIdParam ?? ''
@@ -41,6 +63,8 @@ export function M13IncidentsPage() {
   const [newTitle, setNewTitle] = useState('Новое происшествие')
   const [caseKind, setCaseKind] = useState('dangerous_situation')
   const [severity, setSeverity] = useState('low')
+  const [incidentDate, setIncidentDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [attachmentCaption, setAttachmentCaption] = useState('')
 
   const {
     listQuery,
@@ -52,11 +76,14 @@ export function M13IncidentsPage() {
     refreshDetailMutation,
     wordMutation,
     excelMutation,
+    attachmentsQuery,
+    attachmentMutation,
   } = useIncidents({
     orgId,
     newTitle,
     caseKind,
     severity,
+    incidentDate,
     selected,
     onCreated: (row) => {
       setSelected(row)
@@ -119,33 +146,42 @@ export function M13IncidentsPage() {
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="incident-kind">Вид случая</FieldLabel>
-                  <select
-                    id="incident-kind"
-                    className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                    value={caseKind}
-                    onChange={(event) => setCaseKind(event.target.value)}
-                  >
-                    {Object.entries(CASE_KIND_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={caseKind} onValueChange={setCaseKind}>
+                    <SelectTrigger id="incident-kind" className="h-10 w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(CASE_KIND_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="incident-date">Дата случая</FieldLabel>
+                  <Input
+                    id="incident-date"
+                    type="date"
+                    value={incidentDate}
+                    onChange={(event) => setIncidentDate(event.target.value)}
+                  />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="incident-severity">Тяжесть</FieldLabel>
-                  <select
-                    id="incident-severity"
-                    className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                    value={severity}
-                    onChange={(event) => setSeverity(event.target.value)}
-                  >
-                    {Object.entries(SEVERITY_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={severity} onValueChange={setSeverity}>
+                    <SelectTrigger id="incident-severity" className="h-10 w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(SEVERITY_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
                 <Button
                   type="button"
@@ -158,7 +194,7 @@ export function M13IncidentsPage() {
               {(listQuery.data ?? []).length === 0 ? (
                 <EmptyStateCard
                   title="Случаев пока нет"
-                  description="Зарегистрируйте первое происшествие формой выше."
+                  description="Заполните описание, вид и дату, затем нажмите «Зарегистрировать» в форме выше."
                 />
               ) : (
               <Table>
@@ -274,11 +310,92 @@ export function M13IncidentsPage() {
                       Обновить карточку
                     </Button>
                   </div>
+                  <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
+                    <p className="text-sm font-medium">Вложения к расследованию</p>
+                    <p className="text-xs text-muted-foreground">
+                      PDF, Word, Excel или фото до 10 МБ — акт, протокол, снимок с места.
+                    </p>
+                    {attachmentsQuery.isLoading ? (
+                      <p className="text-xs text-muted-foreground">Загрузка списка файлов…</p>
+                    ) : (attachmentsQuery.data ?? []).length > 0 ? (
+                      <div className="overflow-x-auto rounded-md border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Подпись</TableHead>
+                              <TableHead>Размер</TableHead>
+                              <TableHead>Добавлен</TableHead>
+                              <TableHead className="text-right">Скачать</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {(attachmentsQuery.data ?? []).map((att) => {
+                              const label = att.caption?.trim() || `Файл ${att.file_id.slice(0, 8)}`
+                              return (
+                                <TableRow key={att.id}>
+                                  <TableCell className="max-w-[12rem] truncate" title={label}>
+                                    {label}
+                                  </TableCell>
+                                  <TableCell>{formatFileSize(att.size_bytes)}</TableCell>
+                                  <TableCell>{formatAttachmentDate(att.created_at)}</TableCell>
+                                  <TableCell className="text-right">
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="link"
+                                      className="h-auto px-0"
+                                      onClick={() =>
+                                        void downloadOrgFile(att.download_path, label).catch(() => undefined)
+                                      }
+                                    >
+                                      Скачать
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              )
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">Прикреплённых файлов пока нет.</p>
+                    )}
+                    <Field>
+                      <FieldLabel htmlFor="incident-attachment-caption">Подпись (необязательно)</FieldLabel>
+                      <Input
+                        id="incident-attachment-caption"
+                        value={attachmentCaption}
+                        onChange={(e) => setAttachmentCaption(e.target.value)}
+                        placeholder="Например: акт осмотра"
+                      />
+                    </Field>
+                    <FileUploadField
+                      hideLabel
+                      accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.txt"
+                      chooseLabel="Прикрепить файл"
+                      emptyHint={
+                        attachmentMutation.isPending ? 'Загрузка файла…' : 'Файл не выбран'
+                      }
+                      disabled={attachmentMutation.isPending}
+                      resetOnSelect
+                      onFileChange={(file) => {
+                        if (!file || !selected) return
+                        attachmentMutation.mutate({
+                          caseId: selected.id,
+                          file,
+                          caption: attachmentCaption,
+                        })
+                      }}
+                    />
+                  </div>
                   <GeneratedFileNote />
                   </div>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">Нет выбранного случая</p>
+                <EmptyStateCard
+                  title="Случай не выбран"
+                  description="Кликните по строке в журнале слева, чтобы отметить этапы расследования и скачать документы."
+                />
               )}
             </CardContent>
           </Card>

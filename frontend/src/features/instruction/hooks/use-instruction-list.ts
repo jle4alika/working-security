@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { createInstruction, fetchInstructions } from '@/entities/instruction'
+import { createInstruction, fetchInstructions, type InstructionProject } from '@/entities/instruction'
+import { readableError } from '@/shared/lib/ru-labels'
 
 type UseInstructionListArgs = {
   orgId: string
   title: string
-  onCreated: () => void
+  onCreated: (project: InstructionProject) => void
 }
 
 const listKey = (orgId: string) => ['instructions', 'list', orgId] as const
@@ -25,14 +26,15 @@ export function useInstructionList({ orgId, title, onCreated }: UseInstructionLi
       createInstruction(orgId, {
         title: title.trim(),
         status: 'active',
-        payload: { profession: '' },
+        payload: { profession: title.trim() },
       }),
-    onSuccess: () => {
-      toast.success('Инструкция создана')
-      onCreated()
+    onSuccess: (project) => {
+      toast.success('Проект инструкции создан — заполните разделы ниже')
+      onCreated(project)
       void queryClient.invalidateQueries({ queryKey: listKey(orgId) })
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) =>
+      toast.error(readableError(err, 'Не удалось создать инструкцию.')),
   })
 
   return {

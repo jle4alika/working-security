@@ -14,6 +14,13 @@ import {
   FieldLabel,
 } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import { Textarea } from '@/shared/ui/textarea'
 import { vitrinaSectionClass } from '@/widgets/public-landing/ui/section-heading'
 
@@ -140,18 +147,18 @@ export function SpecialTariffSection() {
 
                 <Field>
                   <FieldLabel htmlFor="basis-type">Тип основания</FieldLabel>
-                  <select
-                    id="basis-type"
-                    className="flex h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-                    value={basisType}
-                    onChange={(event) => setBasisType(event.target.value)}
-                  >
-                    {BASIS_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={basisType} onValueChange={setBasisType}>
+                    <SelectTrigger id="basis-type" className="w-full">
+                      <SelectValue placeholder="Выберите тип" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BASIS_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
 
                 <Field>

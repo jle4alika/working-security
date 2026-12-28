@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/config/routes'
 import { useRegister } from '@/features/auth'
-import { ApiError } from '@/shared/api/client'
 import { Button } from '@/shared/ui/button'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSet, FieldLegend } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
@@ -29,12 +29,7 @@ export function RegisterPage() {
     offerOk,
   })
 
-  const errorMessage =
-    register.error instanceof ApiError
-      ? register.error.message
-      : register.error
-        ? 'Не удалось зарегистрироваться'
-        : null
+  const registerError = register.error ?? null
 
   return (
     <AuthLayout
@@ -152,8 +147,13 @@ export function RegisterPage() {
               <Link to={ROUTES.legal}>юридических материалов</Link>.
             </FieldDescription>
           </FieldSet>
-          {errorMessage ? (
-            <FieldDescription className="text-base text-destructive">{errorMessage}</FieldDescription>
+          {registerError ? (
+            <FieldDescription className="text-base text-destructive">
+              <UserFacingError
+                error={registerError}
+                fallback="Не удалось зарегистрироваться. Проверьте поля и повторите."
+              />
+            </FieldDescription>
           ) : null}
         </FieldGroup>
         <Button

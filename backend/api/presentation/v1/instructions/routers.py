@@ -41,6 +41,57 @@ def _instruction_json(row: InstructionProjectModel) -> dict:
     }
 
 
+def _payload_text(payload: dict | None, key: str) -> str:
+    if not payload:
+        return ""
+    raw = payload.get(key)
+    return str(raw).strip() if raw is not None else ""
+
+
+def _instruction_document_paragraphs(row: InstructionProjectModel, org_id: UUID) -> list[str]:
+    payload = row.payload if isinstance(row.payload, dict) else {}
+    paragraphs: list[str] = [f"Организация: {org_id}", f"Статус выпуска: {row.workflow_status}"]
+    mapping = (
+        ("profession", "Должность"),
+        ("department", "Структурное подразделение"),
+        ("approver_name", "Утвердил"),
+    )
+    for key, label in mapping:
+        value = _payload_text(payload, key)
+        if value:
+            paragraphs.append(f"{label}: {value}")
+    sections = (
+        ("general_requirements", "1. Общие требования охраны труда"),
+        ("duties", "2. Трудовые обязанности"),
+        ("hazards", "3. Опасные и вредные производственные факторы"),
+        ("emergency_actions", "4. Действия работника при несчастном случае и ЧС"),
+    )
+    for key, heading in sections:
+        body = _payload_text(payload, key)
+        if not body:
+            continue
+        paragraphs.append(heading)
+        for line in body.replace("\r\n", "\n").split("\n"):
+            text = line.strip()
+            if text:
+                paragraphs.append(text)
+    if row.review_due_date:
+        paragraphs.append(f"Срок пересмотра: {row.review_due_date.isoformat()}")
+    return paragraphs
+
+
+def _instruction_document_context(row: InstructionProjectModel, org_id: UUID) -> dict:
+    return {
+        "title": row.title,
+        "organization_id": str(org_id),
+        "project_id": str(row.id),
+        "workflow_status": row.workflow_status,
+        "published_at": row.published_at.isoformat() if row.published_at else None,
+        "review_due_date": row.review_due_date.isoformat() if row.review_due_date else None,
+        "paragraphs": _instruction_document_paragraphs(row, org_id),
+    }
+
+
 async def _require_instruction(
     session: AsyncSession,
     *,
@@ -129,18 +180,7 @@ async def instruction_word(
     row = await _require_instruction(
         session, org_id=org_id, project_id=project_id, owner_user_id=ctx.user_id
     )
-    context = {
-        "title": row.title,
-        "organization_id": str(org_id),
-        "project_id": str(row.id),
-        "workflow_status": row.workflow_status,
-        "published_at": row.published_at.isoformat() if row.published_at else None,
-        "review_due_date": row.review_due_date.isoformat() if row.review_due_date else None,
-        "paragraphs": [
-            f"Организация: {org_id}",
-            f"Статус выпуска: {row.workflow_status}",
-        ],
-    }
+    context = _instruction_document_context(row, org_id)
     template_code = "instructions.instruction_word"
     if async_job:
         task = enqueue_render_document(
@@ -180,18 +220,7 @@ async def instruction_excel(
     row = await _require_instruction(
         session, org_id=org_id, project_id=project_id, owner_user_id=ctx.user_id
     )
-    context = {
-        "title": row.title,
-        "organization_id": str(org_id),
-        "project_id": str(row.id),
-        "workflow_status": row.workflow_status,
-        "published_at": row.published_at.isoformat() if row.published_at else None,
-        "review_due_date": row.review_due_date.isoformat() if row.review_due_date else None,
-        "paragraphs": [
-            f"Организация: {org_id}",
-            f"Статус выпуска: {row.workflow_status}",
-        ],
-    }
+    context = _instruction_document_context(row, org_id)
     template_code = "instructions.instruction_xlsx"
     file_access = FileAccessService()
     file_ref = await file_access.save_rendered_document(

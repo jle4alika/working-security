@@ -5,11 +5,19 @@ import { useAdminLeads } from '@/features/admin/hooks/use-admin-leads'
 import { useCurrentUser } from '@/features/admin/hooks/use-current-user'
 import { WriteForbiddenAlert } from '@/features/admin/ui/write-forbidden-alert'
 import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { EmptyStateCard, ListSkeletonCard, MotionTableRow } from '@/shared/ui/visual-states'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import {
   Table,
   TableBody,
@@ -60,17 +68,18 @@ function LeadRow({ id, email, status, extra, index, canWrite, onSave }: LeadRowP
       <TableCell>
         {canWrite ? (
           <div className="flex flex-col gap-2">
-            <select
-              className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value as LeadStatus)}
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <Select value={draft} onValueChange={(next) => setDraft(next as LeadStatus)}>
+              <SelectTrigger className="w-full min-w-[10rem]" aria-label="Статус заявки">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {forbidden ? <WriteForbiddenAlert /> : null}
             <Button
               type="button"
@@ -115,7 +124,7 @@ export function AdminLeadsPage() {
       <Alert variant="destructive">
         <AlertTitle>Ошибка загрузки заявок</AlertTitle>
         <AlertDescription>
-          {leads.error instanceof ApiError ? leads.error.message : 'Повторите позже'}
+          <UserFacingError error={leads.error} fallback="Не удалось загрузить заявки. Повторите позже." />
         </AlertDescription>
       </Alert>
     )

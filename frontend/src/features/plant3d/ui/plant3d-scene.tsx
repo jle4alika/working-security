@@ -142,8 +142,8 @@ export function Plant3dScene({ title, layers, enabledLayerCodes }: Props) {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {title}: точек на сцене {points.length}. Цвет столбика — слой, высота — значение слоя,
-          если сервер его передал.
+          {title}: точек на сцене {points.length}. Цвет столбика — слой, высота — числовое значение слоя, если
+          оно указано в данных.
         </p>
         <div className="flex gap-2">
           <Button
@@ -168,7 +168,7 @@ export function Plant3dScene({ title, layers, enabledLayerCodes }: Props) {
       {points.length === 0 && !webglError ? (
         <EmptyStateCard
           title="Точек на карте нет"
-          description="Для выбранной площадки и включённых слоёв сервер не вернул координаты. Проверьте список «Точки по слоям» ниже или включите другие слои."
+          description="Для выбранной площадки и включённых слоёв координаты не загрузились. Проверьте список «Точки по слоям» ниже или включите другие слои."
         />
       ) : null}
       <div

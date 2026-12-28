@@ -2,7 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { createOrganization, orgQueryKeys, setActiveOrganization } from '@/entities/organization'
+import {
+  createOrganization,
+  orgQueryKeys,
+  patchOrganization,
+  setActiveOrganization,
+  type OrganizationDetails,
+} from '@/entities/organization'
 import { selectTrialModule, startTrial, subscriptionQueryKeys } from '@/entities/subscription'
 import { ApiError } from '@/shared/api/client'
 import type { ModuleCode } from '@/shared/config/modules'
@@ -24,6 +30,8 @@ export function useCabinetOnboarding() {
   const [step, setStep] = useState<Step>(1)
   const [moduleCode, setModuleCode] = useState<ModuleCode | ''>('')
   const [orgName, setOrgName] = useState('')
+  const [orgInn, setOrgInn] = useState('')
+  const [orgDirector, setOrgDirector] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   const runStep = useMutation({
@@ -40,6 +48,14 @@ export function useCabinetOnboarding() {
       }
       if (!orgName.trim()) throw new ApiError(400, 'Укажите название организации')
       const org = await createOrganization(orgName.trim())
+      const details: OrganizationDetails = {}
+      const inn = orgInn.trim()
+      const director = orgDirector.trim()
+      if (inn) details.inn = inn
+      if (director) details.director_full_name = director
+      if (Object.keys(details).length > 0) {
+        await patchOrganization(org.id, { details })
+      }
       await setActiveOrganization(org.id)
       await queryClient.invalidateQueries({ queryKey: orgQueryKeys.list })
       navigate(ROUTES.cabinet(org.id), { replace: true })
@@ -63,6 +79,10 @@ export function useCabinetOnboarding() {
     setModuleCode,
     orgName,
     setOrgName,
+    orgInn,
+    setOrgInn,
+    orgDirector,
+    setOrgDirector,
     error,
     pending: runStep.isPending,
     submit: () => runStep.mutate(),

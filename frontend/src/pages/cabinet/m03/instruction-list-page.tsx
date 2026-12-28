@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/config/routes'
 import type { SubscriptionMe } from '@/entities/subscription'
@@ -33,15 +33,17 @@ export function InstructionListPage() {
   const { orgId: orgIdParam } = useParams<{ orgId: string }>()
   const context = useOutletContext<CabinetOutletContext | undefined>()
   const orgId = orgIdParam ?? context?.orgId ?? ''
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
 
   const { data, isLoading, isError, error, create } = useInstructionList({
     orgId,
     title,
-    onCreated: () => {
+    onCreated: (project) => {
       setOpen(false)
       setTitle('')
+      navigate(ROUTES.cabinetM03Detail(orgId, project.id))
     },
   })
 
@@ -81,7 +83,7 @@ export function InstructionListPage() {
       error={error}
       isEmpty={!isLoading && !isError && (data?.length ?? 0) === 0}
       emptyTitle="Инструкций пока нет"
-      emptyDescription="Создайте проект инструкции и выпустите пакет Word."
+      emptyDescription="Нажмите «Новая инструкция», затем на странице проекта заполните разделы текста и сохраните."
       emptyAction={dialog}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">

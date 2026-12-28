@@ -34,6 +34,21 @@ def test_rename_invalid_username() -> None:
         user.rename("bad-name!")
 
 
+def test_normalize_username_from_email_local_part() -> None:
+    assert User.normalize_username("alex.naraev@yandex.ru", "") == "alex_naraev"
+
+
+def test_normalize_username_sanitizes_full_email_in_hint() -> None:
+    assert User.normalize_username(
+        "alex.naraev@yandex.ru",
+        "alex.naraev@yandex.ru",
+    ) == "alex_naraev_yandex_ru"
+
+
+def test_normalize_username_keeps_valid_preferred() -> None:
+    assert User.normalize_username("a@b.c", "valid_login") == "valid_login"
+
+
 def test_deactivate_blocks_mutations() -> None:
     user = make_user()
     user.deactivate()

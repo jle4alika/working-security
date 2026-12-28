@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import { Input } from '@/shared/ui/input'
 import { statusLabel } from '@/shared/lib/ru-labels'
 import { Label } from '@/shared/ui/label'
+import { OptionsSelect } from '@/shared/ui/options-select'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { QueryState } from '@/shared/ui/query-state'
 import {
@@ -103,12 +104,10 @@ export function ProgramListPage() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="flex flex-col gap-1">
                   <Label htmlFor="prog-type">Вид программы</Label>
-                  <select
+                  <OptionsSelect
                     id="prog-type"
-                    className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
                     value={progType}
-                    onChange={(event) => {
-                      const next = event.target.value
+                    onValueChange={(next) => {
                       setProgType(next)
                       if (next === 'first_aid') {
                         setProgHours('8')
@@ -119,10 +118,11 @@ export function ProgramListPage() {
                         setProgPractice('25')
                       }
                     }}
-                  >
-                    <option value="b">Программа Б</option>
-                    <option value="first_aid">Первая помощь</option>
-                  </select>
+                    options={[
+                      { value: 'b', label: 'Программа Б' },
+                      { value: 'first_aid', label: 'Первая помощь' },
+                    ]}
+                  />
                 </div>
                 <FieldRow label="Часы" id="prog-hours" value={progHours} onChange={setProgHours} />
                 <FieldRow
@@ -247,35 +247,32 @@ export function ProgramListPage() {
               />
               <div className="flex flex-col gap-1">
                 <Label htmlFor="int-employee">Работник</Label>
-                <select
+                <OptionsSelect
                   id="int-employee"
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
                   value={intEmployeeId}
-                  onChange={(e) => setIntEmployeeId(e.target.value)}
-                >
-                  <option value="">Выберите…</option>
-                  {employeesQuery.data?.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.full_name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setIntEmployeeId}
+                  allowEmpty
+                  placeholder="Выберите…"
+                  options={(employeesQuery.data ?? []).map((employee) => ({
+                    value: employee.id,
+                    label: employee.full_name,
+                  }))}
+                />
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor="int-program">Программа (необязательно)</Label>
-                <select
+                <OptionsSelect
                   id="int-program"
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
                   value={intProgramId}
-                  onChange={(e) => setIntProgramId(e.target.value)}
-                >
-                  <option value="">Без привязки</option>
-                  {curriculaQuery.data?.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setIntProgramId}
+                  allowEmpty
+                  emptyLabel="Без привязки"
+                  placeholder="Без привязки"
+                  options={(curriculaQuery.data ?? []).map((program) => ({
+                    value: program.id,
+                    label: program.title,
+                  }))}
+                />
               </div>
               <Button
                 type="button"

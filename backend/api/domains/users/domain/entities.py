@@ -79,6 +79,25 @@ class User:
         if not _USERNAME_RE.fullmatch(username):
             raise InvalidUsernameError("username: только латиница, цифры и '_'")
 
+    @classmethod
+    def normalize_username(cls, email: str, preferred: str = "") -> str:
+        """Логин для регистрации: готовый preferred или нормализация / локальная часть email."""
+        hint = preferred.strip()
+        if hint and _USERNAME_RE.fullmatch(hint):
+            cls.validate_username(hint)
+            return hint
+
+        source = hint or email.split("@", 1)[0]
+        sanitized = re.sub(r"[^a-zA-Z0-9_]+", "_", source).strip("_")
+        if len(sanitized) < cls.MIN_USERNAME_LENGTH:
+            local = re.sub(r"[^a-zA-Z0-9_]+", "_", email.split("@", 1)[0]).strip("_")
+            sanitized = f"{sanitized}_{local}".strip("_") if sanitized else local
+        if len(sanitized) < cls.MIN_USERNAME_LENGTH:
+            sanitized = f"{sanitized or 'u'}_usr"
+        sanitized = sanitized[: cls.MAX_USERNAME_LENGTH]
+        cls.validate_username(sanitized)
+        return sanitized
+
     # --- команды ---
 
     def activate(self) -> None:

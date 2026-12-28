@@ -1,10 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 import { fetchInstruction, patchInstruction, publishInstruction } from '@/entities/instruction'
+import {
+  emptyInstructionContent,
+  instructionContentFromPayload,
+  instructionContentToPayload,
+  type InstructionContentFields,
+} from '@/features/instruction/lib/instruction-fields'
 import { requestAndDownloadDocument } from '@/shared/api/document-export-api'
 import { orgApiPath } from '@/shared/api/org-path'
+import { readableError } from '@/shared/lib/ru-labels'
 
 type UseInstructionDetailArgs = {
   orgId: string
@@ -21,6 +28,7 @@ export function useInstructionDetail({
 }: UseInstructionDetailArgs) {
   const queryClient = useQueryClient()
   const detailKey = ['instructions', 'detail', orgId, projectId] as const
+  const [content, setContent] = useState<InstructionContentFields>(emptyInstructionContent)
 
   const detailQuery = useQuery({
     queryKey: detailKey,
@@ -29,14 +37,36 @@ export function useInstructionDetail({
   })
 
   useEffect(() => {
-    if (!detailQuery.isSuccess) return
-    const value = detailQuery.data?.review_due_date
+    if (!detailQuery.isSuccess || !detailQuery.data) return
+    const value = detailQuery.data.review_due_date
     if (typeof value === 'string' && value.length >= 10) {
       setReviewDate(value.slice(0, 10))
-      return
+    } else {
+      setReviewDate('')
     }
-    setReviewDate('')
-  }, [detailQuery.data?.id, detailQuery.data?.review_due_date, detailQuery.isSuccess, setReviewDate])
+    setContent(instructionContentFromPayload(detailQuery.data.payload))
+  }, [detailQuery.data?.id, detailQuery.data?.payload, detailQuery.data?.review_due_date, detailQuery.isSuccess, setReviewDate])
+
+  const patchField = (key: keyof InstructionContentFields, value: string) => {
+    setContent((current) => ({ ...current, [key]: value }))
+  }
+
+  const saveContent = useMutation({
+    mutationFn: () => {
+      const title = content.profession.trim() || detailQuery.data?.title || 'Инструкция'
+      return patchInstruction(orgId, projectId!, {
+        title,
+        payload: instructionContentToPayload(content),
+      })
+    },
+    onSuccess: () => {
+      toast.success('Текст инструкции сохранён')
+      void queryClient.invalidateQueries({ queryKey: detailKey })
+      void queryClient.invalidateQueries({ queryKey: ['instructions', 'list', orgId] })
+    },
+    onError: (err: unknown) =>
+      toast.error(readableError(err, 'Не удалось сохранить текст инструкции.')),
+  })
 
   const saveReview = useMutation({
     mutationFn: () =>
@@ -47,7 +77,8 @@ export function useInstructionDetail({
       toast.success('Дата пересмотра сохранена')
       void queryClient.invalidateQueries({ queryKey: detailKey })
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) =>
+      toast.error(readableError(err, 'Не удалось сохранить дату пересмотра.')),
   })
 
   const publish = useMutation({
@@ -57,7 +88,8 @@ export function useInstructionDetail({
       void queryClient.invalidateQueries({ queryKey: detailKey })
       void queryClient.invalidateQueries({ queryKey: ['instructions', 'list', orgId] })
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) =>
+      toast.error(readableError(err, 'Не удалось опубликовать инструкцию.')),
   })
 
   const word = useMutation({
@@ -68,7 +100,7 @@ export function useInstructionDetail({
         `инструкция-${projectId}.docx`,
       ),
     onSuccess: () => toast.success('Документ скачан'),
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) => toast.error(readableError(err, 'Не удалось сформировать документ.')),
   })
 
   const excel = useMutation({
@@ -79,8 +111,8 @@ export function useInstructionDetail({
         `инструкция-${projectId}.xlsx`,
       ),
     onSuccess: () => toast.success('Таблица скачана'),
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) => toast.error(readableError(err, 'Не удалось сформировать таблицу.')),
   })
 
-  return { detailQuery, saveReview, publish, word, excel }
+  return { detailQuery, content, patchField, saveContent, saveReview, publish, word, excel }
 }

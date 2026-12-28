@@ -14,12 +14,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/sha
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
+import { OptionsSelect } from '@/shared/ui/options-select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { QueryState } from '@/shared/ui/query-state'
 import {
@@ -32,6 +41,8 @@ import {
 } from '@/shared/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { MotionTableRow } from '@/shared/ui/visual-states'
+
+import { EmployeeMultiPicker } from '@/widgets/vaccination-calendar/ui/employee-multi-picker'
 
 type CabinetContext = { orgId: string; subscription?: SubscriptionMe }
 
@@ -61,10 +72,14 @@ export function VaccinationDashboardPage() {
   const [year, setYear] = useState(new Date().getFullYear())
   const [bulkOpen, setBulkOpen] = useState(false)
   const [visitTitle, setVisitTitle] = useState('Массовая вакцинация')
-  const [bulkEmployeeId, setBulkEmployeeId] = useState('')
+  const [bulkEmployeeIds, setBulkEmployeeIds] = useState<string[]>([])
   const [bulkVaccine, setBulkVaccine] = useState('')
   const [bulkDate, setBulkDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [cardEmployeeId, setCardEmployeeId] = useState('')
+  const [singleTitle, setSingleTitle] = useState('')
+  const [singleEmployeeId, setSingleEmployeeId] = useState('')
+  const [singleVaccine, setSingleVaccine] = useState('')
+  const [singleDate, setSingleDate] = useState(() => new Date().toISOString().slice(0, 10))
   const {
     calendarQuery,
     eventsQuery,
@@ -72,7 +87,9 @@ export function VaccinationDashboardPage() {
     employeesQuery,
     cardQuery,
     bulkMutation,
+    createMutation,
     patchStatus,
+    submitSingle,
     submitBulk,
     wordMutation,
     excelMutation,
@@ -80,32 +97,50 @@ export function VaccinationDashboardPage() {
       orgId,
       year,
       visitTitle,
-      bulkEmployeeId,
+      bulkEmployeeIds,
       bulkVaccine,
       bulkDate,
       setBulkOpen,
+      onBulkCreated: () => setBulkEmployeeIds([]),
       cardEmployeeId,
+      singleTitle,
+      singleEmployeeId,
+      singleVaccine,
+      singleDate,
+      onSingleCreated: () => {
+        setSingleTitle('')
+        setSingleEmployeeId('')
+        setSingleVaccine('')
+      },
     })
 
   const statusControl = (event: VaccinationEvent) => (
-    <select
-      aria-label={`Статус: ${event.title}`}
-      className="border-input bg-background h-9 rounded-lg border px-2 text-sm"
+    <Select
       value={event.record_status}
       disabled={patchStatus.isPending}
-      onChange={(change) =>
-        patchStatus.mutate({ eventId: event.id, recordStatus: change.target.value })
+      onValueChange={(recordStatus) =>
+        patchStatus.mutate({ eventId: event.id, recordStatus })
       }
     >
-      {RECORD_STATUS_OPTIONS.map(([value, label]) => (
-        <option key={value} value={value}>
-          {label}
-        </option>
-      ))}
-      {RECORD_STATUS_OPTIONS.some(([value]) => value === event.record_status) ? null : (
-        <option value={event.record_status}>{statusLabel(event.record_status)}</option>
-      )}
-    </select>
+      <SelectTrigger
+        className="h-9 w-full max-w-48"
+        aria-label={`Статус: ${event.title}`}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {RECORD_STATUS_OPTIONS.map(([value, label]) => (
+          <SelectItem key={value} value={value}>
+            {label}
+          </SelectItem>
+        ))}
+        {RECORD_STATUS_OPTIONS.some(([value]) => value === event.record_status) ? null : (
+          <SelectItem value={event.record_status}>
+            {statusLabel(event.record_status)}
+          </SelectItem>
+        )}
+      </SelectContent>
+    </Select>
   )
 
   const monthNames = [
@@ -136,10 +171,66 @@ export function VaccinationDashboardPage() {
         description="Календарь на год, просрочки и массовая запись после визита."
         actions={
           <Button type="button" onClick={() => setBulkOpen(true)}>
-            Массовая запись
+            Массовая запись после визита
           </Button>
         }
       />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Одна запись прививки</CardTitle>
+          <CardDescription>
+            Для одного работника без визита массовой вакцинации. Заполните поля и нажмите «Сохранить запись».
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
+            <Label htmlFor="vac-single-title">Название события (необязательно)</Label>
+            <Input
+              id="vac-single-title"
+              value={singleTitle}
+              onChange={(e) => setSingleTitle(e.target.value)}
+              placeholder="Например: ревакцинация гепатит B"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="vac-single-employee">Работник</Label>
+            <OptionsSelect
+              id="vac-single-employee"
+              value={singleEmployeeId}
+              onValueChange={setSingleEmployeeId}
+              allowEmpty
+              placeholder="Выберите…"
+              options={(employeesQuery.data ?? []).map((employee) => ({
+                value: employee.id,
+                label: employee.full_name,
+              }))}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="vac-single-vaccine">Вакцина</Label>
+            <Input
+              id="vac-single-vaccine"
+              value={singleVaccine}
+              onChange={(e) => setSingleVaccine(e.target.value)}
+              placeholder="Код или название"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="vac-single-date">Дата</Label>
+            <Input
+              id="vac-single-date"
+              type="date"
+              value={singleDate}
+              onChange={(e) => setSingleDate(e.target.value)}
+            />
+          </div>
+          <div className="flex items-end sm:col-span-2 lg:col-span-3">
+            <Button type="button" disabled={createMutation.isPending} onClick={submitSingle}>
+              Сохранить запись
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Период календаря</CardTitle>
@@ -170,7 +261,7 @@ export function VaccinationDashboardPage() {
             error={calendarQuery.error}
             isEmpty={(calendarQuery.data?.months?.length ?? 0) === 0}
             emptyTitle="Календарь пуст"
-            emptyDescription="Выберите другой год или запишите прививки после визита кнопкой ниже."
+            emptyDescription="Нажмите «Массовая запись после визита» в шапке или заполните блок «Одна запись прививки» ниже. Если работников нет — сначала добавьте их в M05."
           >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(calendarQuery.data?.months ?? []).map((m) => (
@@ -289,7 +380,7 @@ export function VaccinationDashboardPage() {
             error={eventsQuery.error}
             isEmpty={(eventsQuery.data?.length ?? 0) === 0}
             emptyTitle="Записей нет"
-            emptyDescription="Добавьте прививку массовой записью после визита."
+            emptyDescription="Сохраните одну запись в блоке выше или откройте «Массовая запись после визита» в шапке страницы."
           >
             <Table>
               <TableHeader>
@@ -346,19 +437,18 @@ export function VaccinationDashboardPage() {
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Label htmlFor="vac-card-employee">Работник</Label>
-          <select
+          <OptionsSelect
             id="vac-card-employee"
-            className="border-input bg-background h-10 max-w-md rounded-lg border px-3 text-sm"
+            className="max-w-md"
             value={cardEmployeeId}
-            onChange={(event) => setCardEmployeeId(event.target.value)}
-          >
-            <option value="">Выберите…</option>
-            {employeesQuery.data?.map((employee) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.full_name}
-              </option>
-            ))}
-          </select>
+            onValueChange={setCardEmployeeId}
+            allowEmpty
+            placeholder="Выберите…"
+            options={(employeesQuery.data ?? []).map((employee) => ({
+              value: employee.id,
+              label: employee.full_name,
+            }))}
+          />
           {cardEmployeeId ? (
             <QueryState
               isLoading={cardQuery.isLoading}
@@ -425,9 +515,13 @@ export function VaccinationDashboardPage() {
         </CardContent>
       </Card>
       <Dialog open={bulkOpen} onOpenChange={setBulkOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[min(90vh,640px)] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Массовая запись прививок</DialogTitle>
+            <DialogTitle>Массовая запись после визита</DialogTitle>
+            <DialogDescription>
+              Укажите название визита, отметьте всех привитых работников, вакцину и дату — записи создадутся
+              одним сохранением.
+            </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
@@ -438,22 +532,13 @@ export function VaccinationDashboardPage() {
                 onChange={(e) => setVisitTitle(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="bulk-employee">Работник</Label>
-              <select
-                id="bulk-employee"
-                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                value={bulkEmployeeId}
-                onChange={(e) => setBulkEmployeeId(e.target.value)}
-              >
-                <option value="">Выберите…</option>
-                {employeesQuery.data?.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.full_name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <EmployeeMultiPicker
+              id="bulk-employees"
+              employees={employeesQuery.data ?? []}
+              selectedIds={bulkEmployeeIds}
+              onChange={setBulkEmployeeIds}
+              disabled={bulkMutation.isPending || employeesQuery.isLoading}
+            />
             <div className="flex flex-col gap-1">
               <Label htmlFor="bulk-vaccine">Вакцина</Label>
               <Input
@@ -477,8 +562,14 @@ export function VaccinationDashboardPage() {
             <Button type="button" variant="outline" onClick={() => setBulkOpen(false)}>
               Отмена
             </Button>
-            <Button type="button" disabled={bulkMutation.isPending} onClick={submitBulk}>
-              Записать
+            <Button
+              type="button"
+              disabled={bulkMutation.isPending || bulkEmployeeIds.length === 0}
+              onClick={submitBulk}
+            >
+              {bulkEmployeeIds.length > 0
+                ? `Записать (${bulkEmployeeIds.length})`
+                : 'Записать'}
             </Button>
           </DialogFooter>
         </DialogContent>

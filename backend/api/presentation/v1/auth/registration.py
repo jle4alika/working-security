@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request
+from fastapi_users import exceptions as fu_exceptions
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +14,7 @@ from common.exceptions.errors import AppError
 from core.config import settings
 from domains.ot.infrastructure.models import ConsentRecordModel, UserProfileModel
 from domains.users.domain.entities import User
-from domains.users.domain.errors import InvalidPasswordError
+from domains.users.domain.errors import InvalidPasswordError, InvalidUsernameError
 from domains.users.infrastructure.auth_schemas import UserRead
 from domains.users.infrastructure.manager import UserManager, get_user_manager
 from infrastructure.captcha.verify import require_valid_captcha
@@ -30,13 +31,28 @@ class ConsentEntry(BaseModel):
 class RegisterBody(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
-    username: str = Field(min_length=3, max_length=32)
+    username: str = Field(default="", max_length=64)
     full_name: str = Field(min_length=1, max_length=255)
     job_title: str = Field(default="", max_length=255)
     birth_day: int | None = Field(default=None, ge=1, le=31)
     birth_month: int | None = Field(default=None, ge=1, le=12)
     consents: list[ConsentEntry] = Field(default_factory=list)
     captcha_token: str = Field(default="")
+
+
+async def _unique_username(user_manager: UserManager, email: str, preferred: str) -> str:
+    try:
+        base = User.normalize_username(email, preferred)
+    except InvalidUsernameError as exc:
+        raise AppError(str(exc)) from exc
+
+    candidate = base
+    for suffix_n in range(1, 100):
+        if not await user_manager.users.is_username_taken(candidate):
+            return candidate
+        suffix = f"_{suffix_n}"
+        candidate = f"{base[: User.MAX_USERNAME_LENGTH - len(suffix)]}{suffix}"
+    raise AppError("Не удалось подобрать свободный логин — укажите другой логин")
 
 
 def _required_consent_types() -> set[str]:
@@ -66,10 +82,14 @@ async def register_user(
 
     from domains.users.infrastructure.auth_schemas import UserCreate
 
-    created = await user_manager.create(
-        UserCreate(email=body.email, password=body.password, username=body.username),
-        request=request,
-    )
+    username = await _unique_username(user_manager, body.email, body.username)
+    try:
+        created = await user_manager.create(
+            UserCreate(email=body.email, password=body.password, username=username),
+            request=request,
+        )
+    except fu_exceptions.UserAlreadyExists as exc:
+        raise AppError("Пользователь с такой почтой или логином уже зарегистрирован") from exc
     now = datetime.now(UTC).replace(tzinfo=None)
     session.add(
         UserProfileModel(

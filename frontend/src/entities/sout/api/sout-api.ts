@@ -11,6 +11,37 @@ export function fetchSoutWorkplaces(orgId: string): Promise<SoutWorkplace[]> {
   return apiRequest<SoutWorkplace[]>(orgApiPath(orgId, 'sout'))
 }
 
+export function createSoutWorkplace(
+  orgId: string,
+  body: {
+    title: string
+    status?: string
+    payload?: {
+      workplace_number?: string
+      factor_group?: number
+      assessment_class?: number
+    }
+  },
+): Promise<SoutWorkplace> {
+  return apiRequest<SoutWorkplace>(orgApiPath(orgId, 'sout'), { method: 'POST', body })
+}
+
+export function patchSoutWorkplace(
+  orgId: string,
+  workplaceId: string,
+  body: {
+    title?: string
+    workplace_number?: string
+    factor_group?: number | null
+    assessment_class?: number | null
+  },
+): Promise<SoutWorkplace> {
+  return apiRequest<SoutWorkplace>(orgApiPath(orgId, `sout/${workplaceId}`), {
+    method: 'PATCH',
+    body,
+  })
+}
+
 export function createSoutImport(
   orgId: string,
   body: {

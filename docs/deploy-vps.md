@@ -41,6 +41,16 @@ docker compose --env-file .env -f deploy/compose.prod.yml exec -T api python -m 
 
 Проверка: `http://<хост>/`, `http://<хост>/health`, регистрация в UI.
 
+### Пересборка / пересоздание API
+
+После `up --build` или `up --force-recreate` только для сервиса `api` nginx может держать **старый IP** upstream (`api:8000`) и отдавать **502** до перезапуска:
+
+```bash
+cd /opt/working-security/backend
+docker compose --env-file .env -f deploy/compose.prod.yml up --build -d --force-recreate api
+docker compose --env-file .env -f deploy/compose.prod.yml restart nginx
+```
+
 ## Безопасность
 
 - Отключить вход по паролю root, добавить SSH-ключи.

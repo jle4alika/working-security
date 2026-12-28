@@ -21,6 +21,23 @@ export function createPpeIssue(
   })
 }
 
+export function patchPpeIssue(
+  orgId: string,
+  issueId: string,
+  body: {
+    title?: string
+    status?: string
+    wear_days?: number
+    size_label?: string
+    issue_date?: string | null
+  },
+): Promise<PpeIssue> {
+  return apiRequest<PpeIssue>(orgApiPath(orgId, `ppe/${issueId}`), {
+    method: 'PATCH',
+    body,
+  })
+}
+
 export function createPpeFromRisk(
   orgId: string,
   riskCardId: string,

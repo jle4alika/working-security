@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { useAdminAuditLog } from '@/features/admin/hooks/use-admin-audit-log'
-import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -42,7 +42,7 @@ export function AdminAuditLogPage() {
       <Alert variant="destructive">
         <AlertTitle>Не удалось загрузить журнал</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? query.error.message : 'Ошибка сети'}
+          <UserFacingError error={query.error} fallback="Не удалось загрузить журнал. Проверьте соединение." />
         </AlertDescription>
       </Alert>
     )

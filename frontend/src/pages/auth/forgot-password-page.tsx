@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 
 import { ROUTES } from '@/shared/config/routes'
 import { useForgotPassword } from '@/features/auth'
-import { ApiError } from '@/shared/api/client'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Button } from '@/shared/ui/button'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
@@ -16,8 +16,7 @@ export function ForgotPasswordPage() {
 
   const forgot = useForgotPassword(email, () => setSent(true))
 
-  const errorMessage =
-    forgot.error instanceof ApiError ? forgot.error.message : forgot.error ? 'Ошибка запроса' : null
+  const forgotError = forgot.error ?? null
 
   return (
     <AuthLayout
@@ -55,8 +54,10 @@ export function ForgotPasswordPage() {
                 className={authControlClassName}
               />
             </Field>
-            {errorMessage ? (
-              <FieldDescription className="text-base text-destructive">{errorMessage}</FieldDescription>
+            {forgotError ? (
+              <FieldDescription className="text-base text-destructive">
+                <UserFacingError error={forgotError} fallback="Не удалось отправить письмо. Повторите позже." />
+              </FieldDescription>
             ) : null}
           </FieldGroup>
           <Button type="submit" size="lg" className={authSubmitClassName} disabled={forgot.isPending}>

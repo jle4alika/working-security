@@ -8,13 +8,16 @@ export function queueStatusLabel(status: AuditDraftQueueStatus, skipReason?: str
   if (status === 'skipped' && skipReason === 'conflict_server_kept') {
     return 'Пропущено: сервер сохранил свою версию'
   }
-  if (status === 'skipped') return `Пропущено: ${skipReason || 'конфликт'}`
-  return status
+  if (status === 'skipped') return `Пропущено: ${skipReasonLabel(skipReason ?? '') || 'из‑за расхождения данных'}`
+  return 'Требует внимания'
 }
 
 export function skipReasonLabel(reason: string): string {
   if (reason === 'conflict_server_kept') {
-    return 'conflict_server_kept — сервер сохранил свою версию'
+    return 'В кабинете уже есть более новая версия — локальные правки не перезаписали её'
+  }
+  if (!reason || !/[А-Яа-яЁё]/.test(reason)) {
+    return 'Запись не отправлена — уточните состояние в кабинете'
   }
   return reason
 }

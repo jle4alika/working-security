@@ -17,9 +17,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog'
+import { FileUploadField } from '@/shared/ui/file-upload-field'
 import { Input } from '@/shared/ui/input'
 import { importTypeLabel, statusLabel } from '@/shared/lib/ru-labels'
 import { Label } from '@/shared/ui/label'
+import { OptionsSelect } from '@/shared/ui/options-select'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { ModulePageHeader } from '@/shared/ui/module-page-header'
 import { QueryState } from '@/shared/ui/query-state'
 import {
@@ -152,19 +155,18 @@ export function EmployeeRegistryPage() {
               </div>
               <div className="flex flex-1 flex-col gap-1">
                 <Label htmlFor="emp-department">Подразделение</Label>
-                <select
+                <OptionsSelect
                   id="emp-department"
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
                   value={newEmpDepartmentId}
-                  onChange={(e) => setNewEmpDepartmentId(e.target.value)}
-                >
-                  <option value="">Без подразделения</option>
-                  {(departmentsQuery.data ?? []).map((dept) => (
-                    <option key={dept.id} value={dept.id}>
-                      {dept.name}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setNewEmpDepartmentId}
+                  allowEmpty
+                  emptyLabel="Без подразделения"
+                  placeholder="Без подразделения"
+                  options={(departmentsQuery.data ?? []).map((dept) => ({
+                    value: dept.id,
+                    label: dept.name,
+                  }))}
+                />
               </div>
               <Button
                 type="button"
@@ -237,26 +239,24 @@ export function EmployeeRegistryPage() {
                               ? (deptNameById.get(emp.department_id) ?? emp.department_id)
                               : '—'
                           ) : (
-                            <select
+                            <OptionsSelect
                               aria-label={`Подразделение: ${emp.full_name}`}
-                              className="h-10 max-w-56 rounded-lg border border-input bg-background px-3 text-sm"
+                              triggerClassName="max-w-56"
                               value={emp.department_id ?? ''}
                               disabled={assignDepartmentMutation.isPending}
-                              onChange={(event) => {
-                                const departmentId = event.target.value
+                              allowEmpty
+                              emptyLabel="Без подразделения"
+                              emptyDisabled={Boolean(emp.department_id)}
+                              placeholder="Без подразделения"
+                              onValueChange={(departmentId) => {
                                 if (!departmentId || departmentId === (emp.department_id ?? '')) return
                                 assignDepartmentMutation.mutate({ id: emp.id, departmentId })
                               }}
-                            >
-                              <option value="" disabled={Boolean(emp.department_id)}>
-                                Без подразделения
-                              </option>
-                              {(departmentsQuery.data ?? []).map((dept) => (
-                                <option key={dept.id} value={dept.id}>
-                                  {dept.name}
-                                </option>
-                              ))}
-                            </select>
+                              options={(departmentsQuery.data ?? []).map((dept) => ({
+                                value: dept.id,
+                                label: dept.name,
+                              }))}
+                            />
                           )}
                         </TableCell>
                         <TableCell className="text-right">
@@ -400,15 +400,15 @@ export function EmployeeRegistryPage() {
             <CardContent className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <Label htmlFor="import-type">Откуда брать список</Label>
-                <select
+                <OptionsSelect
                   id="import-type"
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
                   value={importType}
-                  onChange={(e) => setImportType(e.target.value as OrgImportType)}
-                >
-                  <option value="zup_employees">Выгрузка из 1С:ЗУП</option>
-                  <option value="employees_excel">Таблица Excel</option>
-                </select>
+                  onValueChange={(value) => setImportType(value as OrgImportType)}
+                  options={[
+                    { value: 'zup_employees', label: 'Выгрузка из 1С:ЗУП' },
+                    { value: 'employees_excel', label: 'Таблица Excel' },
+                  ]}
+                />
               </div>
               <div className="flex flex-col gap-1">
                 <Label htmlFor="import-title">Название задачи</Label>
@@ -418,17 +418,30 @@ export function EmployeeRegistryPage() {
                   onChange={(e) => setImportTitle(e.target.value)}
                 />
               </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="import-file">Файл</Label>
-                <Input
-                  id="import-file"
-                  type="file"
-                  onChange={(e) => setImportFile(e.target.files?.[0] ?? null)}
-                />
-              </div>
+              <FileUploadField
+                id="import-file"
+                label="Файл выгрузки"
+                chooseLabel="Выбрать файл"
+                changeLabel="Выбрать другой файл"
+                accept={
+                  importType === 'employees_excel'
+                    ? '.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel'
+                    : '.xml,.zip,.txt,text/xml,application/xml'
+                }
+                file={importFile}
+                onFileChange={(file) => {
+                  setImportFile(file)
+                  setImportActionError(null)
+                }}
+              />
               {importActionError ? (
                 <Alert variant="destructive">
-                  <AlertDescription>{importActionError}</AlertDescription>
+                  <AlertDescription>
+                    <UserFacingError
+                      error={importActionError}
+                      fallback="Не удалось запустить импорт."
+                    />
+                  </AlertDescription>
                 </Alert>
               ) : null}
               <Button type="button" onClick={() => void runImport()}>

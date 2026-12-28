@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { useSout } from '@/features/sout'
@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/shared/ui/field'
+import { FileUploadField } from '@/shared/ui/file-upload-field'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
@@ -56,6 +57,15 @@ export function M11SoutPage() {
   const [importFile, setImportFile] = useState<File | null>(null)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
   const [columnMapping, setColumnMapping] = useState(DEFAULT_MAPPING)
+  const [manualTitle, setManualTitle] = useState('')
+  const [manualNumber, setManualNumber] = useState('')
+  const [manualFactorGroup, setManualFactorGroup] = useState('')
+  const [manualAssessmentClass, setManualAssessmentClass] = useState('')
+  const [selectedWorkplaceId, setSelectedWorkplaceId] = useState<string | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editNumber, setEditNumber] = useState('')
+  const [editFactorGroup, setEditFactorGroup] = useState('')
+  const [editAssessmentClass, setEditAssessmentClass] = useState('')
 
   const {
     workplacesQuery,
@@ -63,6 +73,8 @@ export function M11SoutPage() {
     startImportMutation,
     saveMappingMutation,
     commitMutation,
+    createWorkplaceMutation,
+    patchWorkplaceMutation,
     fgisMutation,
     wordMutation,
     excelMutation,
@@ -77,7 +89,36 @@ export function M11SoutPage() {
         setActiveJobId(job.id)
         setColumnMapping(mappingFromJob(job.column_mapping))
       },
+      manualTitle,
+      manualNumber,
+      manualFactorGroup,
+      manualAssessmentClass,
+      selectedWorkplaceId,
+      editTitle,
+      editNumber,
+      editFactorGroup,
+      editAssessmentClass,
+      onWorkplaceCreated: () => {
+        setManualTitle('')
+        setManualNumber('')
+        setManualFactorGroup('')
+        setManualAssessmentClass('')
+      },
     })
+
+  const selectedWorkplace = (workplacesQuery.data ?? []).find((row) => row.id === selectedWorkplaceId)
+
+  useEffect(() => {
+    if (!selectedWorkplace) return
+    setEditTitle(selectedWorkplace.title)
+    setEditNumber(selectedWorkplace.workplace_number ?? '')
+    setEditFactorGroup(
+      selectedWorkplace.factor_group != null ? String(selectedWorkplace.factor_group) : '',
+    )
+    setEditAssessmentClass(
+      selectedWorkplace.assessment_class != null ? String(selectedWorkplace.assessment_class) : '',
+    )
+  }, [selectedWorkplace])
 
   return (
     <ModuleAccessGate orgId={orgId} error={workplacesQuery.error} isLoading={workplacesQuery.isLoading} title="СОУТ">
@@ -99,6 +140,66 @@ export function M11SoutPage() {
           <TabsContent value="places" className="flex flex-col gap-4">
             <Card>
               <CardHeader>
+                <CardTitle>Добавить рабочее место вручную</CardTitle>
+                <CardDescription>
+                  Одна карточка без импорта таблицы. Укажите номер, название и при необходимости группу факторов (1–14) и класс (1–4).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="sout-manual-title">Название</FieldLabel>
+                    <Input
+                      id="sout-manual-title"
+                      value={manualTitle}
+                      onChange={(event) => setManualTitle(event.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="sout-manual-number">Номер рабочего места</FieldLabel>
+                    <Input
+                      id="sout-manual-number"
+                      value={manualNumber}
+                      onChange={(event) => setManualNumber(event.target.value)}
+                      placeholder="Необязательно — сгенерируется автоматически"
+                    />
+                  </Field>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="sout-manual-factor">Группа факторов</FieldLabel>
+                      <Input
+                        id="sout-manual-factor"
+                        type="number"
+                        min={1}
+                        max={14}
+                        value={manualFactorGroup}
+                        onChange={(event) => setManualFactorGroup(event.target.value)}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="sout-manual-class">Класс условий труда</FieldLabel>
+                      <Input
+                        id="sout-manual-class"
+                        type="number"
+                        min={1}
+                        max={4}
+                        value={manualAssessmentClass}
+                        onChange={(event) => setManualAssessmentClass(event.target.value)}
+                      />
+                    </Field>
+                  </div>
+                  <Button
+                    type="button"
+                    disabled={!manualTitle.trim() || createWorkplaceMutation.isPending}
+                    onClick={() => createWorkplaceMutation.mutate()}
+                  >
+                    Добавить рабочее место
+                  </Button>
+                </FieldGroup>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
                 <CardTitle>Список рабочих мест</CardTitle>
                 <CardDescription>{(workplacesQuery.data ?? []).length} записей</CardDescription>
               </CardHeader>
@@ -106,7 +207,7 @@ export function M11SoutPage() {
                 {(workplacesQuery.data ?? []).length === 0 ? (
                   <EmptyStateCard
                     title="Рабочих мест пока нет"
-                    description="Загрузите таблицу на вкладке «Импорт» и зафиксируйте её."
+                    description="Нажмите «Добавить рабочее место» в форме выше или перейдите на вкладку «Импорт», создайте задачу и нажмите «Зафиксировать импорт»."
                   />
                 ) : (
                 <div className="flex flex-col gap-3">
@@ -122,7 +223,12 @@ export function M11SoutPage() {
                   </TableHeader>
                   <TableBody>
                     {(workplacesQuery.data ?? []).map((row) => (
-                      <TableRow key={row.id}>
+                      <TableRow
+                        key={row.id}
+                        className="cursor-pointer"
+                        data-state={selectedWorkplaceId === row.id ? 'selected' : undefined}
+                        onClick={() => setSelectedWorkplaceId(row.id)}
+                      >
                         <TableCell>{row.workplace_number || '—'}</TableCell>
                         <TableCell>{row.title}</TableCell>
                         <TableCell>{row.factor_group ?? '—'}</TableCell>
@@ -158,13 +264,74 @@ export function M11SoutPage() {
                 )}
               </CardContent>
             </Card>
+            {selectedWorkplace ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Редактирование карточки</CardTitle>
+                  <CardDescription>
+                    Строка «{selectedWorkplace.title}». Измените поля и нажмите «Сохранить изменения».
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FieldGroup>
+                    <Field>
+                      <FieldLabel htmlFor="sout-edit-title">Название</FieldLabel>
+                      <Input
+                        id="sout-edit-title"
+                        value={editTitle}
+                        onChange={(event) => setEditTitle(event.target.value)}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="sout-edit-number">Номер</FieldLabel>
+                      <Input
+                        id="sout-edit-number"
+                        value={editNumber}
+                        onChange={(event) => setEditNumber(event.target.value)}
+                      />
+                    </Field>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field>
+                        <FieldLabel htmlFor="sout-edit-factor">Группа факторов</FieldLabel>
+                        <Input
+                          id="sout-edit-factor"
+                          type="number"
+                          min={1}
+                          max={14}
+                          value={editFactorGroup}
+                          onChange={(event) => setEditFactorGroup(event.target.value)}
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="sout-edit-class">Класс</FieldLabel>
+                        <Input
+                          id="sout-edit-class"
+                          type="number"
+                          min={1}
+                          max={4}
+                          value={editAssessmentClass}
+                          onChange={(event) => setEditAssessmentClass(event.target.value)}
+                        />
+                      </Field>
+                    </div>
+                    <Button
+                      type="button"
+                      disabled={patchWorkplaceMutation.isPending}
+                      onClick={() => patchWorkplaceMutation.mutate()}
+                    >
+                      Сохранить изменения
+                    </Button>
+                  </FieldGroup>
+                </CardContent>
+              </Card>
+            ) : null}
           </TabsContent>
 
           <TabsContent value="import" className="flex flex-col gap-4">
             <Alert>
               <AlertTitle>Формат .xls</AlertTitle>
               <AlertDescription>
-                Сервер разбирает только CSV в кодировке UTF-8. Файл .xls или .xlsx сначала сохраните как CSV.
+                Загрузите таблицу в формате CSV. Файл Excel (.xls, .xlsx) сначала сохраните через «Сохранить как» → CSV.
               </AlertDescription>
             </Alert>
             <Card>
@@ -187,12 +354,15 @@ export function M11SoutPage() {
                   </div>
                   {useStub ? null : (
                     <Field>
-                      <FieldLabel htmlFor="import-file">Файл CSV</FieldLabel>
-                      <Input
+                      <FieldLabel htmlFor="import-file">Файл таблицы (CSV)</FieldLabel>
+                      <FileUploadField
                         id="import-file"
-                        type="file"
+                        hideLabel
                         accept=".csv,text/csv"
-                        onChange={(event) => setImportFile(event.target.files?.[0] ?? null)}
+                        file={importFile}
+                        chooseLabel="Выбрать CSV"
+                        changeLabel="Заменить CSV"
+                        onFileChange={setImportFile}
                       />
                     </Field>
                   )}

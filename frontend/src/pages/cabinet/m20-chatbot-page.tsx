@@ -13,6 +13,7 @@ import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { EmptyStateCard, MotionTableRow } from '@/shared/ui/visual-states'
 
 type Props = {
@@ -60,13 +61,15 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
       isLoading={coursesQuery.isLoading}
     >
       <p className="text-sm text-muted-foreground">
-        Курсы чат-бота: черновик от LLM (только для специалиста), публикация и ссылка для работников.
+        Курсы чат-бота: черновик текста с подсказкой ИИ (только для специалиста), публикация и ссылка для работников.
       </p>
 
       <Card>
         <CardHeader>
           <CardTitle>Новый курс</CardTitle>
-          <CardDescription>Черновик можно доработать через LLM и опубликовать для работников.</CardDescription>
+          <CardDescription>
+            Черновик можно доработать вручную или с подсказкой ИИ и опубликовать для работников.
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row">
           <Input
@@ -92,7 +95,10 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
         </CardHeader>
         <CardContent>
           {(coursesQuery.data?.length ?? 0) === 0 ? (
-            <EmptyStateCard title="Курсов пока нет" description="Создайте первый курс и подготовьте публичную ссылку." />
+            <EmptyStateCard
+              title="Курсов пока нет"
+              description="Укажите название в блоке «Новый курс» выше и нажмите «Создать курс»."
+            />
           ) : (
             <Table>
               <TableHeader>
@@ -163,7 +169,7 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
         <CourseEditorPanel title={selected.title}>
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium" htmlFor="ai-prompt">
-              Черновик урока (LLM)
+              Черновик урока (подсказка ИИ)
             </label>
             <Textarea
               id="ai-prompt"
@@ -211,13 +217,19 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
           </div>
 
           {aiDraft.error ? (
-            <p className="text-sm text-destructive">{aiDraft.error.message}</p>
+            <p className="text-sm text-destructive">
+              <UserFacingError error={aiDraft.error} fallback="Не удалось подготовить черновик. Повторите запрос." />
+            </p>
           ) : null}
           {publish.error ? (
-            <p className="text-sm text-destructive">{publish.error.message}</p>
+            <p className="text-sm text-destructive">
+              <UserFacingError error={publish.error} fallback="Не удалось опубликовать курс." />
+            </p>
           ) : null}
           {publicLink.error ? (
-            <p className="text-sm text-destructive">{publicLink.error.message}</p>
+            <p className="text-sm text-destructive">
+              <UserFacingError error={publicLink.error} fallback="Не удалось получить ссылку для работников." />
+            </p>
           ) : null}
 
           {publicUrl ? (
@@ -302,7 +314,9 @@ export function M20ChatbotPage({ orgId, subscription }: Props) {
               </Button>
             </form>
             {previewChat.error ? (
-              <p className="text-sm text-destructive">{previewChat.error.message}</p>
+              <p className="text-sm text-destructive">
+                <UserFacingError error={previewChat.error} fallback="Не удалось получить ответ. Повторите вопрос." />
+              </p>
             ) : null}
           </div>
         </CourseEditorPanel>

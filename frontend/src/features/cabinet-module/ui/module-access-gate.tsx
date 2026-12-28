@@ -4,8 +4,9 @@ import { isSubscriptionBlocked } from '@/entities/subscription'
 import { useCabinetOutlet } from '@/features/cabinet-module/hooks/use-cabinet-outlet'
 import { isModuleForbidden } from '@/features/cabinet-module/lib/module-access'
 import { ROUTES } from '@/shared/config/routes'
-import { readableError } from '@/shared/lib/ru-labels'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
+import { ModulePageSkeleton } from '@/shared/ui/module-page-skeleton'
 import { SubscriptionBanner } from '@/shared/ui/subscription-banner'
 
 type ModuleAccessGateProps = {
@@ -39,7 +40,7 @@ export function ModuleAccessGate({ orgId, error, isLoading, title, children }: M
   }
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Загрузка…</p>
+    return <ModulePageSkeleton title={title} variant="table" />
   }
 
   if (error) {
@@ -47,7 +48,8 @@ export function ModuleAccessGate({ orgId, error, isLoading, title, children }: M
       <Alert variant="destructive">
         <AlertTitle>Раздел не открылся</AlertTitle>
         <AlertDescription>
-          {readableError(error, 'Не удалось загрузить данные.')} Обновите страницу или выберите другой модуль в меню.
+          <UserFacingError error={error} fallback="Не удалось загрузить данные." /> Обновите страницу или выберите
+          другой модуль в меню.
         </AlertDescription>
       </Alert>
     )

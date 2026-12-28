@@ -193,6 +193,50 @@ export function M10RisksPage() {
                       </span>
                     </AlertDescription>
                   </Alert>
+                  <FieldGroup>
+                    <Field>
+                      <FieldLabel htmlFor="risk-severity">Тяжесть (1–5)</FieldLabel>
+                      <Input
+                        id="risk-severity"
+                        type="number"
+                        min={1}
+                        max={5}
+                        defaultValue={selected.severity}
+                        key={`sev-${selected.id}-${selected.severity}`}
+                        onBlur={(event) => {
+                          const severity = Number.parseInt(event.target.value, 10)
+                          if (!Number.isInteger(severity) || severity < 1 || severity > 5) return
+                          if (severity === selected.severity) return
+                          patchMutation.mutate({
+                            id: selected.id,
+                            severity,
+                            probability: selected.probability,
+                          })
+                        }}
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="risk-probability">Вероятность (1–5)</FieldLabel>
+                      <Input
+                        id="risk-probability"
+                        type="number"
+                        min={1}
+                        max={5}
+                        defaultValue={selected.probability}
+                        key={`prob-${selected.id}-${selected.probability}`}
+                        onBlur={(event) => {
+                          const probability = Number.parseInt(event.target.value, 10)
+                          if (!Number.isInteger(probability) || probability < 1 || probability > 5) return
+                          if (probability === selected.probability) return
+                          patchMutation.mutate({
+                            id: selected.id,
+                            severity: selected.severity,
+                            probability,
+                          })
+                        }}
+                      />
+                    </Field>
+                  </FieldGroup>
                   <p className="text-sm text-muted-foreground">
                     Краткая выгрузка Word или Excel по выбранной карте.
                   </p>

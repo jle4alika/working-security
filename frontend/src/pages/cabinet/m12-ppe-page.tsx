@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
+import { type PpeIssue } from '@/entities/ppe'
 import { usePpe } from '@/features/ppe'
 import { readableError } from '@/shared/lib/ru-labels'
 import { statusLabel } from '@/shared/lib/ru-labels'
@@ -11,6 +12,13 @@ import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
 import {
   Table,
   TableBody,
@@ -33,6 +41,11 @@ export function M12PpePage() {
   const [employeeId, setEmployeeId] = useState('')
   const [wearDays, setWearDays] = useState('365')
   const [sizeLabel, setSizeLabel] = useState('')
+  const [editIssue, setEditIssue] = useState<PpeIssue | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editStatus, setEditStatus] = useState('active')
+  const [editWearDays, setEditWearDays] = useState('365')
+  const [editSizeLabel, setEditSizeLabel] = useState('')
 
   const {
     issuesQuery,
@@ -44,12 +57,25 @@ export function M12PpePage() {
     fromRiskMutation,
     wordMutation,
     excelMutation,
+    patchMutation,
   } = usePpe({
     orgId,
     etnQuery,
     etnCode,
     newTitle,
   })
+
+  useEffect(() => {
+    if (!editIssue) return
+    setEditTitle(editIssue.title)
+    setEditStatus(editIssue.status || 'active')
+    setEditWearDays(String(editIssue.wear_days || 365))
+    setEditSizeLabel(editIssue.size_label ?? '')
+  }, [editIssue])
+
+  const openEdit = (row: PpeIssue) => {
+    setEditIssue(row)
+  }
 
   return (
     <ModuleAccessGate orgId={orgId} error={issuesQuery.error} isLoading={issuesQuery.isLoading} title="Средства индивидуальной защиты">
@@ -98,40 +124,42 @@ export function M12PpePage() {
                   </Button>
                   <Field>
                     <FieldLabel htmlFor="ppe-risk">Карта риска</FieldLabel>
-                    <select
-                      id="ppe-risk"
-                      className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                      value={riskCardId}
-                      onChange={(event) => setRiskCardId(event.target.value)}
+                    {riskCardsQuery.isError ? (
+                      <p className="text-sm text-destructive">
+                        {readableError(riskCardsQuery.error, 'Карты риска сейчас недоступны')}
+                      </p>
+                    ) : null}
+                    <Select
+                      value={riskCardId || undefined}
+                      onValueChange={setRiskCardId}
+                      disabled={riskCardsQuery.isError}
                     >
-                      <option value="">Выберите карту</option>
-                      {riskCardsQuery.isError ? (
-                        <option value="" disabled>
-                          {readableError(riskCardsQuery.error, 'Карты риска сейчас недоступны')}
-                        </option>
-                      ) : null}
-                      {(riskCardsQuery.data ?? []).map((card) => (
-                        <option key={card.id} value={card.id}>
-                          {card.title}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger id="ppe-risk" className="h-10 w-full">
+                        <SelectValue placeholder="Выберите карту" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(riskCardsQuery.data ?? []).map((card) => (
+                          <SelectItem key={card.id} value={card.id}>
+                            {card.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="ppe-employee">Работник</FieldLabel>
-                    <select
-                      id="ppe-employee"
-                      className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                      value={employeeId}
-                      onChange={(event) => setEmployeeId(event.target.value)}
-                    >
-                      <option value="">Выберите работника</option>
-                      {(employeesQuery.data ?? []).map((employee) => (
-                        <option key={employee.id} value={employee.id}>
-                          {employee.full_name}
-                        </option>
-                      ))}
-                    </select>
+                    <Select value={employeeId || undefined} onValueChange={setEmployeeId}>
+                      <SelectTrigger id="ppe-employee" className="h-10 w-full">
+                        <SelectValue placeholder="Выберите работника" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(employeesQuery.data ?? []).map((employee) => (
+                          <SelectItem key={employee.id} value={employee.id}>
+                            {employee.full_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="ppe-wear">Срок носки, дней</FieldLabel>
@@ -193,7 +221,12 @@ export function M12PpePage() {
                   </TableHeader>
                   <TableBody>
                     {(issuesQuery.data ?? []).map((row) => (
-                      <TableRow key={row.id}>
+                      <TableRow
+                        key={row.id}
+                        className="cursor-pointer"
+                        data-state={editIssue?.id === row.id ? 'selected' : undefined}
+                        onClick={() => openEdit(row)}
+                      >
                         <TableCell>{row.title}</TableCell>
                         <TableCell>{row.etn_profession_code || row.ppe_norm_code || '—'}</TableCell>
                         <TableCell>{row.replacement_due_date ?? '—'}</TableCell>
@@ -211,7 +244,10 @@ export function M12PpePage() {
                               size="sm"
                               variant="outline"
                               disabled={wordMutation.isPending}
-                              onClick={() => wordMutation.mutate(row.id)}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                wordMutation.mutate(row.id)
+                              }}
                             >
                               Скачать документ
                             </Button>
@@ -220,7 +256,10 @@ export function M12PpePage() {
                               size="sm"
                               variant="outline"
                               disabled={excelMutation.isPending}
-                              onClick={() => excelMutation.mutate(row.id)}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                excelMutation.mutate(row.id)
+                              }}
                             >
                               Скачать таблицу
                             </Button>
@@ -230,6 +269,83 @@ export function M12PpePage() {
                     ))}
                   </TableBody>
                 </Table>
+                {editIssue ? (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Редактирование выдачи</CardTitle>
+                      <CardDescription>{editIssue.title}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
+                      <Field>
+                        <FieldLabel htmlFor="ppe-edit-title">Описание</FieldLabel>
+                        <Input
+                          id="ppe-edit-title"
+                          value={editTitle}
+                          onChange={(event) => setEditTitle(event.target.value)}
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="ppe-edit-status">Статус</FieldLabel>
+                        <Select value={editStatus} onValueChange={setEditStatus}>
+                          <SelectTrigger id="ppe-edit-status" className="h-10 w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="active">Активна</SelectItem>
+                            <SelectItem value="issued">Выдана</SelectItem>
+                            <SelectItem value="closed">Закрыта</SelectItem>
+                            <SelectItem value="returned">Возвращена</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="ppe-edit-wear">Срок носки, дней</FieldLabel>
+                        <Input
+                          id="ppe-edit-wear"
+                          type="number"
+                          min={1}
+                          max={3650}
+                          value={editWearDays}
+                          onChange={(event) => setEditWearDays(event.target.value)}
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel htmlFor="ppe-edit-size">Размер</FieldLabel>
+                        <Input
+                          id="ppe-edit-size"
+                          maxLength={32}
+                          value={editSizeLabel}
+                          onChange={(event) => setEditSizeLabel(event.target.value)}
+                        />
+                      </Field>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          disabled={!editTitle.trim() || patchMutation.isPending}
+                          onClick={() => {
+                            const days = Number(editWearDays)
+                            if (!Number.isInteger(days) || days < 1 || days > 3650) {
+                              toast.error('Укажите срок носки от 1 до 3650 дней.')
+                              return
+                            }
+                            patchMutation.mutate({
+                              issueId: editIssue.id,
+                              title: editTitle.trim(),
+                              status: editStatus,
+                              wearDays: days,
+                              sizeLabel: editSizeLabel.trim(),
+                            })
+                          }}
+                        >
+                          Сохранить
+                        </Button>
+                        <Button type="button" variant="outline" onClick={() => setEditIssue(null)}>
+                          Закрыть
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : null}
                 <GeneratedFileNote />
                 </div>
                 )}

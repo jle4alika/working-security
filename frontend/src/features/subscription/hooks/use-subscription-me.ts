@@ -8,5 +8,6 @@ export function useSubscriptionMe() {
   return useQuery({
     queryKey: subscriptionQueryKeys.me,
     queryFn: fetchSubscriptionMe,
+    staleTime: 120_000,
   })
 }

@@ -6,6 +6,7 @@ import { parseModuleSegment } from '@/shared/config/module-routes'
 import { ROUTES } from '@/shared/config/routes'
 import { getModuleByCode, type ModuleCode } from '@/shared/config/modules'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { ModulePageSkeleton } from '@/shared/ui/module-page-skeleton'
 import { SubscriptionBanner } from '@/shared/ui/subscription-banner'
 
 const M18Plant3dPage = lazy(() =>
@@ -68,7 +69,7 @@ export function ModuleStubPage() {
   const ImplementedPage = MODULE_PAGES[module.code]
   if (ImplementedPage) {
     return (
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Загрузка раздела…</p>}>
+      <Suspense fallback={<ModulePageSkeleton variant="page" />}>
         <ImplementedPage orgId={orgId} subscription={context?.subscription} />
       </Suspense>
     )

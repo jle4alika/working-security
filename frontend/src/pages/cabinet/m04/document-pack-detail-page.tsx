@@ -18,6 +18,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
+import { Skeleton } from '@/shared/ui/skeleton'
 import { Checkbox } from '@/shared/ui/checkbox'
 import { Input } from '@/shared/ui/input'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
@@ -87,7 +88,11 @@ export function DocumentPackDetailPage() {
         </CardHeader>
         <CardContent>
           {deliverablesQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground">Загрузка состава…</p>
+            <div className="flex flex-col gap-2" role="status" aria-busy="true">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-3/4 rounded-lg" />
+            </div>
           ) : deliverablesQuery.isError ? (
             <p className="text-sm text-destructive">{queryErrorMessage(deliverablesQuery.error)}</p>
           ) : (deliverablesQuery.data?.length ?? 0) === 0 ? (

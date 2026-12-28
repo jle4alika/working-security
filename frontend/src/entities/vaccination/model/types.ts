@@ -16,7 +16,13 @@ export type VaccinationEvent = {
 export type VaccinationCreateBody = {
   title: string
   status?: string
-  payload?: Record<string, unknown>
+  payload?: {
+    employee_id?: string
+    vaccine_code?: string
+    event_date?: string
+    record_status?: string
+    schedule_year?: number
+  }
 }
 
 export type VaccinationCalendarMonth = {

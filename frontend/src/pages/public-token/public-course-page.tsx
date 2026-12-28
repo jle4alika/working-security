@@ -5,7 +5,7 @@ import type { AgentStep, ChatCitation, CourseChatMessage } from '@/entities/chat
 import { AgentStepsTimeline } from '@/features/chatbot-courses'
 import { usePublicCourseDialog } from '@/features/public-share'
 import { ROUTES } from '@/shared/config/routes'
-import { readableError } from '@/shared/lib/ru-labels'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Input } from '@/shared/ui/input'
@@ -153,10 +153,10 @@ export function PublicCoursePage() {
           )}
           {dialog.error ? (
             <p className="text-sm text-destructive">
-              {readableError(
-                dialog.error,
-                'Не удалось получить ответ курса. Проверьте ссылку или попросите новую.',
-              )}
+              <UserFacingError
+                error={dialog.error}
+                fallback="Не удалось получить ответ курса. Проверьте ссылку или попросите новую."
+              />
             </p>
           ) : null}
         </CardContent>

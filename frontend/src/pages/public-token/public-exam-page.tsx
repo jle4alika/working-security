@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 
 import { usePublicExamFinish, usePublicExamStart } from '@/features/public-share'
 import { ROUTES } from '@/shared/config/routes'
-import { readableError, statusLabel } from '@/shared/lib/ru-labels'
+import { statusLabel } from '@/shared/lib/ru-labels'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
@@ -144,12 +145,18 @@ export function PublicExamPage() {
           )}
           {start.error ? (
             <p className="text-sm text-destructive">
-              {readableError(start.error, 'Не удалось начать экзамен. Проверьте ссылку или попросите новую у специалиста.')}
+              <UserFacingError
+                error={start.error}
+                fallback="Не удалось начать экзамен. Проверьте ссылку или попросите новую у специалиста."
+              />
             </p>
           ) : null}
           {finish.error ? (
             <p className="text-sm text-destructive">
-              {readableError(finish.error, 'Не удалось отправить ответы. Проверьте заполнение и повторите попытку.')}
+              <UserFacingError
+                error={finish.error}
+                fallback="Не удалось отправить ответы. Проверьте заполнение и повторите попытку."
+              />
             </p>
           ) : null}
         </CardContent>

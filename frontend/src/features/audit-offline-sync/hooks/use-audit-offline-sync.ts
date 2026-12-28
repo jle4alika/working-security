@@ -9,6 +9,7 @@ import {
   type AuditListItem,
 } from '@/entities/audit'
 import { useOnlineStatus } from '@/features/audit-offline-sync/hooks/use-online-status'
+import { readableError } from '@/shared/lib/ru-labels'
 import {
   clientIdForServer,
   deleteDraft,
@@ -282,7 +283,9 @@ export function useAuditOfflineSync(orgId: string) {
         }
       }
       await invalidateDrafts()
-      toast.error(err.message)
+      toast.error(
+        readableError(err, 'Не удалось отправить черновики в кабинет. Проверьте интернет и повторите.'),
+      )
     },
   })
 

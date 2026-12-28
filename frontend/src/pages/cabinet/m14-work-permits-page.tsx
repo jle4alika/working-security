@@ -14,6 +14,13 @@ import { Checkbox } from '@/shared/ui/checkbox'
 import { Field, FieldGroup, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/ui/select'
+import {
   Table,
   TableBody,
   TableCell,
@@ -21,7 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui/table'
-import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
+import { SelectableCardGrid } from '@/shared/ui/selectable-card-grid'
 
 const TEMPLATE_LABELS: Record<string, string> = {
   height: 'Высота',
@@ -115,17 +122,17 @@ export function M14WorkPermitsPage() {
                 </Field>
                 <Field>
                   <FieldLabel>Вид работ</FieldLabel>
-                  <ToggleGroup
-                    type="single"
+                  <SelectableCardGrid
+                    aria-label="Вид работ по наряду"
+                    compact
+                    columns={2}
                     value={templateKind}
-                    onValueChange={(value) => value && setTemplateKind(value)}
-                  >
-                    {Object.entries(TEMPLATE_LABELS).map(([value, label]) => (
-                      <ToggleGroupItem key={value} value={value}>
-                        {label}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
+                    onValueChange={setTemplateKind}
+                    options={Object.entries(TEMPLATE_LABELS).map(([value, label]) => ({
+                      value,
+                      title: label,
+                    }))}
+                  />
                 </Field>
                 <Button type="button" disabled={!title.trim() || createMutation.isPending} onClick={() => createMutation.mutate()}>
                   Создать черновик
@@ -198,34 +205,33 @@ export function M14WorkPermitsPage() {
                   <FieldGroup>
                     <Field>
                       <FieldLabel htmlFor="permit-employee">Участник бригады</FieldLabel>
-                      <select
-                        id="permit-employee"
-                        className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                        value={participantId}
-                        onChange={(event) => setParticipantId(event.target.value)}
-                      >
-                        <option value="">Выберите работника</option>
-                        {(employeesQuery.data ?? []).map((employee) => (
-                          <option key={employee.id} value={employee.id}>
-                            {employee.full_name}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={participantId || undefined} onValueChange={setParticipantId}>
+                        <SelectTrigger id="permit-employee" className="h-10 w-full">
+                          <SelectValue placeholder="Выберите работника" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(employeesQuery.data ?? []).map((employee) => (
+                            <SelectItem key={employee.id} value={employee.id}>
+                              {employee.full_name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                     <Field>
                       <FieldLabel htmlFor="permit-role">Роль</FieldLabel>
-                      <select
-                        id="permit-role"
-                        className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-                        value={participantRole}
-                        onChange={(event) => setParticipantRole(event.target.value)}
-                      >
-                        {Object.entries(ROLE_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={participantRole} onValueChange={setParticipantRole}>
+                        <SelectTrigger id="permit-role" className="h-10 w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                     <div className="flex flex-col gap-2">
                       <label className="flex items-center gap-2 text-sm">
@@ -324,7 +330,10 @@ export function M14WorkPermitsPage() {
                   <GeneratedFileNote />
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">Создайте или выберите наряд</p>
+                <EmptyStateCard
+                  title="Наряд не выбран"
+                  description="Слева нажмите «Создать черновик» или выберите строку в журнале, затем добавьте участников бригады и «Выдать»."
+                />
               )}
             </CardContent>
           </Card>

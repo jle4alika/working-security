@@ -8,7 +8,8 @@ export function QueryProvider({ children }: PropsWithChildren) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60_000,
+            staleTime: 90_000,
+            gcTime: 300_000,
             retry: 1,
             refetchOnWindowFocus: import.meta.env.DEV,
           },

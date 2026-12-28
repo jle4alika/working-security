@@ -9,7 +9,8 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { ModulePageSkeleton } from '@/shared/ui/module-page-skeleton'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 
 type ModuleScreenStateProps = {
   orgId: string
@@ -37,12 +38,7 @@ export function ModuleScreenState({
   children,
 }: ModuleScreenStateProps) {
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    )
+    return <ModulePageSkeleton title={title} variant="page" />
   }
 
   if (isError && error) {
@@ -53,7 +49,7 @@ export function ModuleScreenState({
         <Alert variant="destructive">
           <AlertTitle>{moduleDenied ? 'Модуль недоступен' : 'Раздел не открылся'}</AlertTitle>
           <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{queryErrorMessage(error)}</span>
+            <UserFacingError error={error} fallback={queryErrorMessage(error)} />
             {moduleDenied ? (
               <Button variant="secondary" size="sm" asChild>
                 <Link to={ROUTES.cabinetBilling(orgId)}>Перейти к оплате</Link>

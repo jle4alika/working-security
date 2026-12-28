@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 
 import type { SubscriptionMe } from '@/entities/subscription'
 import { ModuleAccessGate } from '@/features/cabinet-module/ui/module-access-gate'
 import { useTimesheetCalendar } from '@/features/timesheet-calendar'
+import { cabinetModulePath } from '@/shared/config/module-routes'
 import { getModuleByCode } from '@/shared/config/modules'
 import { GeneratedFileNote } from '@/shared/ui/generated-file-note'
 import { ModulePageHeader } from '@/shared/ui/module-page-header'
@@ -120,7 +121,12 @@ export function TimesheetCalendarPage() {
             error={error}
             isEmpty={(employeesQuery.data?.length ?? 0) === 0}
             emptyTitle="Нет работников для табеля"
-            emptyDescription="Добавьте работников в модуле M05."
+            emptyDescription="Сначала заведите работников в реестре (модуль M05)."
+            emptyAction={
+              <Button type="button" variant="secondary" asChild>
+                <Link to={cabinetModulePath(orgId, 'M05')}>Открыть реестр работников</Link>
+              </Button>
+            }
           >
             <div className="overflow-x-auto">
               <Table>

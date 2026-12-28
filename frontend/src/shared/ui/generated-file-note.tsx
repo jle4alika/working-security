@@ -4,12 +4,12 @@ type GeneratedFileNoteProps = {
   children?: ReactNode
 }
 
-/** Честное пояснение: сервер отдаёт краткий файл, не макет приложения Б. */
+/** Краткое пояснение о формате сгенерированного файла (не полный нормативный макет). */
 export function GeneratedFileNote({ children }: GeneratedFileNoteProps) {
   return (
     <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
       {children ??
-        'Файл Word или Excel с сервера — краткая выгрузка. Это не полный макет документа из приложения Б.'}
+        'Файл Word или Excel — краткая выгрузка по данным кабинета. Это не полный макет документа из приложения Б.'}
     </p>
   )
 }

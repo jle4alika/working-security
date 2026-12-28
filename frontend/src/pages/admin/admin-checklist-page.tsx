@@ -6,10 +6,12 @@ import { useAdminChecklist } from '@/features/admin/hooks/use-admin-checklist'
 import { useCurrentUser } from '@/features/admin/hooks/use-current-user'
 import { WriteForbiddenAlert } from '@/features/admin/ui/write-forbidden-alert'
 import { ApiError } from '@/shared/api/client'
+import { UserFacingError } from '@/shared/ui/user-facing-error'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/shared/ui/form'
+import { FilePicker } from '@/shared/ui/file-picker'
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { EmptyStateCard, ListSkeletonCard, MotionTableRow } from '@/shared/ui/visual-states'
@@ -70,7 +72,7 @@ export function AdminChecklistPage() {
       <Alert variant="destructive">
         <AlertTitle>Ошибка загрузки чек-листа</AlertTitle>
         <AlertDescription>
-          {query.error instanceof ApiError ? query.error.message : 'Повторите позже'}
+          <UserFacingError error={query.error} fallback="Не удалось загрузить чек-лист. Повторите позже." />
         </AlertDescription>
       </Alert>
     )
@@ -202,9 +204,9 @@ export function AdminChecklistPage() {
       {canWrite ? (
         <Card>
           <CardHeader>
-            <CardTitle>Импорт JSON или CSV</CardTitle>
+            <CardTitle>Импорт из файла</CardTitle>
             <CardDescription>
-              Файл уходит на `POST /admin/audit-checklist/import/file`. Нормативный корпус приложения А
+              Загрузите таблицу пунктов (формат JSON или CSV). Нормативный корпус приложения А
               сюда не подставляется — только файл оператора.
             </CardDescription>
           </CardHeader>
@@ -217,14 +219,13 @@ export function AdminChecklistPage() {
                 onChange={(event) => setImportEditionId(event.target.value)}
               />
             </Field>
-            <Input
-              type="file"
+            <FilePicker
               accept=".json,.csv,application/json,text/csv"
-              aria-label="Файл чек-листа JSON или CSV"
+              buttonLabel="Загрузить файл"
+              emptyHint="JSON или CSV"
               disabled={query.importFile.isPending}
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                event.target.value = ''
+              resetOnSelect
+              onFileChange={(file) => {
                 if (!file) return
                 setForbidden(false)
                 query.importFile.mutate(

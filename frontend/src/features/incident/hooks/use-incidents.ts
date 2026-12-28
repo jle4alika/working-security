@@ -6,6 +6,8 @@ import {
   createIncident,
   downloadIncidentExcel,
   downloadIncidentWord,
+  fetchIncidentAttachments,
+  uploadIncidentAttachment,
   extendIncidentInvestigation,
   fetchIncidentStages,
   fetchIncidents,
@@ -20,6 +22,7 @@ type UseIncidentsArgs = {
   newTitle: string
   caseKind: string
   severity: string
+  incidentDate: string
   selected: IncidentCase | null
   onCreated: (row: IncidentCase) => void
   onDetailRefreshed: (row: IncidentCase) => void
@@ -30,6 +33,7 @@ export function useIncidents({
   newTitle,
   caseKind,
   severity,
+  incidentDate,
   selected,
   onCreated,
   onDetailRefreshed,
@@ -54,13 +58,19 @@ export function useIncidents({
     enabled: Boolean(orgId && selected?.id),
   })
 
+  const attachmentsQuery = useQuery({
+    queryKey: ['incident-attachments', orgId, selected?.id],
+    queryFn: () => fetchIncidentAttachments(orgId, selected!.id),
+    enabled: Boolean(orgId && selected?.id),
+  })
+
   const createMutation = useMutation({
     mutationFn: () =>
       createIncident(orgId, {
         title: newTitle.trim(),
         case_kind: caseKind,
         severity,
-        incident_date: new Date().toISOString().slice(0, 10),
+        incident_date: incidentDate || new Date().toISOString().slice(0, 10),
       }),
     onSuccess: (row) => {
       toast.success('Случай зарегистрирован, этапы созданы')
@@ -113,15 +123,30 @@ export function useIncidents({
       toast.error(readableError(error, 'Не удалось скачать таблицу.')),
   })
 
+  const attachmentMutation = useMutation({
+    mutationFn: (vars: { caseId: string; file: File; caption: string }) =>
+      uploadIncidentAttachment(orgId, vars.caseId, vars.file, vars.caption),
+    onSuccess: () => {
+      toast.success('Файл прикреплён к случаю')
+      void queryClient.invalidateQueries({
+        queryKey: ['incident-attachments', orgId, selected?.id],
+      })
+    },
+    onError: (error: Error) =>
+      toast.error(readableError(error, 'Не удалось прикрепить файл.')),
+  })
+
   return {
     listQuery,
     analyticsQuery,
     stagesQuery,
+    attachmentsQuery,
     createMutation,
     completeStageMutation,
     extendMutation,
     refreshDetailMutation,
     wordMutation,
     excelMutation,
+    attachmentMutation,
   }
 }

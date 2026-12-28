@@ -93,7 +93,10 @@ export function M21EquipmentPage({ orgId, subscription }: Props) {
         </CardHeader>
         <CardContent>
           {(equipmentQuery.data?.length ?? 0) === 0 ? (
-            <EmptyStateCard title="Оборудования пока нет" description="Добавьте единицу, чтобы выпустить QR-бирку." />
+            <EmptyStateCard
+              title="Оборудования пока нет"
+              description="Заполните наименование и инв. № в форме «Новая единица оборудования» выше и нажмите «Добавить единицу»."
+            />
           ) : (
             <Table>
               <TableHeader>
